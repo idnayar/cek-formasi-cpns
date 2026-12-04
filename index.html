@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Formasi CPNS — Realtime SSCASN BKN</title>
+  <!-- Favicon SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 13L49 19.5V31C49 42 41.8 50.8 32 54C22.2 50.8 15 42 15 31V19.5L32 13Z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M24.5 32.5L29.8 37.8L40.5 26' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#0f172a' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans text-[15px] antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90">
+    <div class="px-5 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <svg class="w-10 h-10 rounded-xl shadow-sm shrink-0" viewBox="0 0 64 64">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+            <rect width="64" height="64" rx="16" fill="url(#logoGrad)"/>
+            <path d="M32 13L49 19.5V31C49 42 41.8 50.8 32 54C22.2 50.8 15 42 15 31V19.5L32 13Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M24.5 32.5L29.8 37.8L40.5 26" fill="none" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">Cek Formasi CPNS</h1>
+            <div id="syncMeta" class="text-xs font-medium text-slate-400">Memuat sumber data...</div>
+          </div>
+        </div>
+
+        <select id="eventSelect" onchange="switchEvent(this.value)"
+          class="hidden md:block ml-2 bg-slate-100/90 hover:bg-slate-200/70 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-brand-500 max-w-xs truncate cursor-pointer transition">
+          <option>Memuat event...</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="compareBtn" onclick="openCompareModal()"
+          class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-sm font-bold text-white shadow-sm transition">
+          Bandingkan (<span id="compareCount">0</span>)
+        </button>
+        <button onclick="loadAll(true)"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"/></svg>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+        <button onclick="exportCSV()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Event Select -->
+    <div class="md:hidden px-5 pb-3">
+      <select id="eventSelectMobile" onchange="switchEvent(this.value)"
+        class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none"></select>
+    </div>
+  </header>
+
+  <div class="flex min-h-[calc(100vh-72px)]">
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm"></div>
+
+    <!-- Sidebar Kementerian / Instansi -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[72px] left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-72px)] w-80 xl:w-[340px] bg-white border-r border-slate-200/90 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-5 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Kementerian & Instansi</h2>
+          <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+        </div>
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="instSearch" oninput="renderSidebar()" type="text" placeholder="Cari instansi..."
+            class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition" />
+        </div>
+        <div id="pendaftarSourceLabel" class="mt-2.5 text-[11px] font-medium text-slate-400">Statistik pelamar sedang dimuat...</div>
+      </div>
+      <div id="instList" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5"></div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 min-w-0 p-5 lg:p-7 space-y-6">
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Formasi</div>
+          <div id="statFormasi" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Kebutuhan</div>
+          <div id="statKebutuhan" class="text-2xl lg:text-3xl font-extrabold text-brand-600 mt-1.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pelamar / Submit</div>
+          <div id="statPelamar" class="text-xl lg:text-2xl font-extrabold text-amber-600 mt-2 truncate">-</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Gaji Max Tertinggi</div>
+          <div id="statMaxGaji" class="text-2xl lg:text-3xl font-extrabold text-emerald-600 mt-1.5">-</div>
+        </div>
+      </div>
+
+      <!-- Filter Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div id="dd-jabatan"></div>
+          <div id="dd-lokasi"></div>
+          <div id="dd-jenis"></div>
+          <div id="dd-pendidikan"></div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="qFree" oninput="applyFilter()" type="text" placeholder="Cari kata kunci bebas..."
+                class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 transition" />
+            </div>
+
+            <input id="qUmur" oninput="applyFilter()" type="number" min="17" max="60" placeholder="Umur"
+              title="Filter formasi sesuai umurmu"
+              class="w-24 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 transition" />
+
+            <select id="sortBy" onchange="applyFilter()"
+              class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:bg-white focus:border-brand-500 cursor-pointer">
+              <option value="default">Urutkan: Default</option>
+              <option value="peluang_desc">Peluang Instansi Tertinggi</option>
+              <option value="pelamar_asc">Pelamar Tersedikit</option>
+              <option value="pelamar_desc">Pelamar Terbanyak</option>
+              <option value="gaji_max_desc">Gaji Max Tertinggi</option>
+              <option value="gaji_min_desc">Gaji Min Tertinggi</option>
+              <option value="gaji_min_asc">Gaji Terendah</option>
+              <option value="kuota_desc">Kebutuhan Terbanyak</option>
+              <option value="kuota_asc">Kebutuhan Tersedikit</option>
+              <option value="usia_max_desc">Batas Usia Tertinggi</option>
+              <option value="jabatan_asc">Jabatan (A → Z)</option>
+              <option value="instansi_asc">Instansi (A → Z)</option>
+            </select>
+
+            <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-700 cursor-pointer transition">
+              <input id="noStrOnly" type="checkbox" onchange="applyFilter()" class="w-4 h-4 accent-brand-600 rounded" />
+              Tanpa STR
+            </label>
+
+            <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-700 cursor-pointer transition">
+              <input id="onlyBookmarks" type="checkbox" onchange="applyFilter()" class="w-4 h-4 accent-amber-500 rounded" />
+              ★ Bookmark (<span id="bmCount">0</span>)
+            </label>
+          </div>
+
+          <button onclick="resetFilter()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-600 transition">
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Master-Detail Split View -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Daftar Kartu -->
+        <div class="xl:col-span-5 space-y-3.5">
+          <div id="cardList" class="space-y-3.5"></div>
+          <div id="loadMoreWrap" class="hidden pt-1">
+            <button onclick="showMore()" class="w-full py-3 rounded-xl bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-sm font-bold text-slate-600 shadow-sm transition">
+              Muat +25 Formasi Lagi
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Detail Sticky -->
+        <div class="hidden xl:block xl:col-span-7 sticky top-[92px]">
+          <div id="detailDesktop" class="max-h-[calc(100vh-112px)] overflow-y-auto thin-scroll rounded-2xl border border-slate-200/90 bg-white shadow-sm"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Detail Mobile -->
+  <div id="mobileModal" class="hidden xl:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex flex-col justify-end" onclick="if(event.target===this) closeMobileModal()">
+    <div class="bg-slate-50 rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200">
+        <button onclick="closeMobileModal()" class="text-sm font-bold text-slate-700">← Kembali</button>
+        <button onclick="closeMobileModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 text-lg">&times;</button>
+      </div>
+      <div id="detailMobile" class="overflow-y-auto p-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal Bandingkan -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCompareModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-6xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+        <div>
+          <h2 class="font-extrabold text-slate-900 text-lg">Perbandingan Formasi</h2>
+          <p class="text-sm text-slate-400">Bandingkan hingga 3 formasi pilihanmu secara berdampingan</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="clearCompare()" class="text-sm font-semibold text-rose-600 hover:underline">Hapus Semua</button>
+          <button onclick="closeCompareModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xl">&times;</button>
+        </div>
+      </div>
+      <div id="compareBody" class="p-6 overflow-auto thin-scroll"></div>
+    </div>
+  </div>
+
+  <script>
+    const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+
+    // Fallback Logo Resmi (jika pejuangpns belum menyertakan logo untuk instansi tertentu)
+    const FALLBACK_LOGOS = [
+      ["kementerian keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Logo_kementerian_keuangan_republik_indonesia.png/120px-Logo_kementerian_keuangan_republik_indonesia.png"],
+      ["kementerian kesehatan", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Logo_Kementerian_Kesehatan_Republik_Indonesia_%282024%29.png/120px-Logo_Kementerian_Kesehatan_Republik_Indonesia_%282024%29.png"],
+      ["kementerian agama", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kementerian_Agama_Republik_Indonesia.png/120px-Logo_Kementerian_Agama_Republik_Indonesia.png"],
+      ["kementerian sosial", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_Kementerian_Sosial_Republik_Indonesia.png/120px-Logo_Kementerian_Sosial_Republik_Indonesia.png"],
+      ["kementerian hukum", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Logo_of_the_Ministry_of_Law_and_Human_Rights_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Law_and_Human_Rights_of_the_Republic_of_Indonesia.svg.png"],
+      ["kementerian pertanian", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Logo_of_the_Ministry_of_Agriculture_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Agriculture_of_the_Republic_of_Indonesia.svg.png"],
+      ["kementerian kelautan", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Logo_Kementerian_Kelautan_dan_Perikanan.png/120px-Logo_Kementerian_Kelautan_dan_Perikanan.png"],
+      ["kementerian luar negeri", "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Logo_of_the_Ministry_of_Foreign_Affairs_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Foreign_Affairs_of_the_Republic_of_Indonesia.svg.png"],
+      ["kementerian kehutanan", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Logo_Kementerian_Lingkungan_Hidup_dan_Kehutanan.png/120px-Logo_Kementerian_Lingkungan_Hidup_dan_Kehutanan.png"],
+      ["pendidikan dasar", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/120px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png"],
+      ["badan pemeriksa keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Logo_BPK_RI.svg/120px-Logo_BPK_RI.svg.png"],
+      ["badan pengawasan keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Logo_BPKP.png/120px-Logo_BPKP.png"],
+      ["mahkamah agung", "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Logo_Mahkamah_Agung_RI.png/120px-Logo_Mahkamah_Agung_RI.png"],
+      ["kejaksaan", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Emblem_of_the_Attorney_General%27s_Office_of_Indonesia.svg/120px-Emblem_of_the_Attorney_General%27s_Office_of_Indonesia.svg.png"],
+      ["kepolisian negara", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Lambang_Polri.png/120px-Lambang_Polri.png"],
+      ["badan pusat statistik", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lambang_Badan_Pusat_Statistik_%28BPS%29_Indonesia.svg/120px-Lambang_Badan_Pusat_Statistik_%28BPS%29_Indonesia.svg.png"],
+      ["badan siber", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Logo_BSSN_new.png/120px-Logo_BSSN_new.png"],
+      ["badan intelijen", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Emblem_of_the_State_Intelligence_Agency_of_Indonesia.svg/120px-Emblem_of_the_State_Intelligence_Agency_of_Indonesia.svg.png"],
+      ["kependudukan", "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Logo_BKKBN_%282020%29.png/120px-Logo_BKKBN_%282020%29.png"],
+      ["badan gizi nasional", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/National_Emblem_of_Indonesia_Garuda_Pancasila.svg/120px-National_Emblem_of_Indonesia_Garuda_Pancasila.svg.png"],
+    ];
+
+    // Fallback data pelamar (IG @bkngoidofficial 1 Des 2026) jika pejuangpns belum tersinkron
+    let pendaftarData = [
+      { instansi: "Kementerian Kehutanan", pelamar: 54657, submit: 13281, logo: null },
+      { instansi: "Kementerian Hukum", pelamar: 46526, submit: 14292, logo: null },
+      { instansi: "Kementerian Hak Asasi Manusia", pelamar: 32669, submit: 9430, logo: null },
+      { instansi: "Badan Pemeriksa Keuangan", pelamar: 21658, submit: 4308, logo: null },
+      { instansi: "Kementerian Koperasi", pelamar: 21476, submit: 6152, logo: null },
+      { instansi: "Badan Pengawasan Keuangan dan Pembangunan", pelamar: 20251, submit: 5623, logo: null },
+      { instansi: "Mahkamah Agung RI", pelamar: 19783, submit: 914, logo: null },
+      { instansi: "Badan Siber dan Sandi Negara", pelamar: 14923, submit: 1686, logo: null },
+      { instansi: "Kementerian Imigrasi dan Pemasyarakatan", pelamar: 11804, submit: 1231, logo: null },
+      { instansi: "Badan Gizi Nasional", pelamar: 10779, submit: 1515, logo: null },
+      { instansi: "Kementerian Kelautan dan Perikanan", pelamar: 9284, submit: 2426, logo: null },
+      { instansi: "Kementerian Pertanian", pelamar: 9045, submit: 1704, logo: null },
+      { instansi: "Kepolisian Negara", pelamar: 6027, submit: 495, logo: null },
+      { instansi: "Badan Pusat Statistik", pelamar: 4991, submit: 695, logo: null },
+      { instansi: "Kementerian Keuangan", pelamar: 4538, submit: 944, logo: null },
+      { instansi: "Kementerian Kesehatan", pelamar: 2295, submit: 194, logo: null },
+      { instansi: "Kementerian Agama", pelamar: 2101, submit: 291, logo: null },
+      { instansi: "Kejaksaan Republik Indonesia", pelamar: 1761, submit: 61, logo: null },
+      { instansi: "Kementerian Kependudukan dan Pembangunan Keluarga", pelamar: 1579, submit: 139, logo: null },
+      { instansi: "Kementerian Pendidikan Dasar dan Menengah", pelamar: 475, submit: 4, logo: null },
+      { instansi: "Badan Intelijen Negara", pelamar: 329, submit: 4, logo: null },
+      { instansi: "Kementerian Luar Negeri", pelamar: 110, submit: 0, logo: null },
+    ];
+    let pendaftarSource = "IG @bkngoidofficial (Fallback)";
+
+    let events = [], activeEventId = "", activeInstansi = "", rawData = [], filtered = [], selectedId = "";
+    let visibleCount = 25, instQuotaMap = new Map(), compareIds = new Set();
+    let bookmarks = new Set(JSON.parse(localStorage.getItem("casn_bm") || "[]"));
+    let docChecks = JSON.parse(localStorage.getItem("casn_doc_checks") || "{}");
+
+    const fmtNum = (v) => Number(v || 0).toLocaleString("id-ID");
+    const fmtRp = (v) => v ? "Rp " + fmtNum(v) : "-";
+    const fmtShortRp = (v) => !v ? "-" : (Number(v) >= 1e6 ? "Rp " + (Number(v) / 1e6).toFixed(1).replace(/\.0$/, "") + " jt" : fmtRp(v));
+    const cleanKey = (s = "") => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+
+function findPendaftarRecord(instName = "") {
+      const strip = (s) => cleanKey(s)
+        .replace(/\b(republik indonesia|ri|agung|badan kependudukan dan keluarga berencana nasional|bkkbn)\b/g, "")
+        .replace(/\s+/g, " ").trim();
+      const a = strip(instName);
+      if (!a) return null;
+
+      // 1. Cocok persis (termasuk singkatan)
+      let hit = pendaftarData.find(item =>
+        strip(item.instansi) === a || (item.singkatan && cleanKey(item.singkatan) === cleanKey(instName))
+      );
+      if (hit) return hit;
+
+      // 2. Cocok substring nama lengkap
+      return pendaftarData.find(item => {
+        const b = strip(item.instansi);
+        return b.length >= 8 && (a.includes(b) || b.includes(a));
+      }) || null;
+    }
+
+    function getLogoUrl(name = "") {
+      const rec = findPendaftarRecord(name);
+      if (rec?.logo) return rec.logo;
+      const low = name.toLowerCase();
+      const found = FALLBACK_LOGOS.find(([k]) => low.includes(k));
+      return found ? found[1] : null;
+    }
+
+    function initials(name = "") {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "IN";
+    }
+
+    function renderLogo(name, sizeClass = "w-11 h-11") {
+      const url = getLogoUrl(name);
+      const init = initials(name);
+      if (!url) {
+        return `<div class="${sizeClass} shrink-0 rounded-xl bg-brand-50 border border-brand-100 text-brand-700 font-extrabold text-sm flex items-center justify-center">${init}</div>`;
+      }
+      return `
+        <div class="${sizeClass} shrink-0 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm">
+          <img src="${url}" alt="${init}" loading="lazy" class="w-full h-full object-contain"
+            onerror="this.parentElement.innerHTML='<span class=\\'text-brand-700 font-extrabold text-sm\\'>${init}</span>'" />
+        </div>`;
+    }
+
+    function getInstChance(name) {
+      const st = findPendaftarRecord(name);
+      if (!st || st.pelamar == null) return null;
+      const totalKuota = instQuotaMap.get(name) || 0;
+      if (totalKuota <= 0) return { ...st, pct: 0, rasio: "-", totalKuota: 0 };
+      const pct = Math.min(100, (totalKuota / Math.max(1, st.pelamar)) * 100);
+      return { ...st, pct, rasio: `1 : ${(st.pelamar / totalKuota).toFixed(1).replace(/\.0$/, "")}`, totalKuota };
+    }
+
+    function chanceBadge(pct) {
+      if (pct >= 25) return { bg: "bg-emerald-50 text-emerald-700 border-emerald-200/70", bar: "bg-emerald-500", label: "Peluang Tinggi" };
+      if (pct >= 10) return { bg: "bg-amber-50 text-amber-700 border-amber-200/70", bar: "bg-amber-500", label: "Peluang Sedang" };
+      return { bg: "bg-rose-50 text-rose-700 border-rose-200/70", bar: "bg-rose-500", label: "Persaingan Ketat" };
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar"), bd = document.getElementById("sidebarBackdrop");
+      const open = force !== undefined ? force : sb.classList.contains("-translate-x-full");
+      sb.classList.toggle("-translate-x-full", !open);
+      bd.classList.toggle("hidden", !open);
+    }
+
+    function splitPend(str = "") {
+      const out = []; let depth = 0, cur = "";
+      for (const ch of str) {
+        if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
+        if ((ch === "|" || ch === "/") && depth === 0) { out.push(cur); cur = ""; } else cur += ch;
+      }
+      out.push(cur); return out.map(s => s.trim()).filter(Boolean);
+    }
+    const norm = (s) => s.trim().toUpperCase().replace(/\s+/g, " ");
+    function matchPend(rowPend, targetPend) {
+      if (!rowPend) return false;
+      const tNorm = norm(targetPend), tIdx = tNorm.indexOf(" ");
+      const tJen = tIdx === -1 ? tNorm : tNorm.slice(0, tIdx), tJur = tIdx === -1 ? "" : tNorm.slice(tIdx + 1).trim();
+      return splitPend(rowPend).some(item => {
+        const rNorm = norm(item); if (rNorm === tNorm) return true;
+        const rIdx = rNorm.indexOf(" "), rJen = rIdx === -1 ? rNorm : rNorm.slice(0, rIdx), rJur = rIdx === -1 ? "" : rNorm.slice(rIdx + 1).trim();
+        return rJen === tJen && (rJur === "SEMUA JURUSAN" || tJur === "SEMUA JURUSAN");
+      });
+    }
+
+    // Searchable Dropdown (Skala Lebih Besar & Sleek)
+    class SearchDropdown {
+      constructor(id, label, placeholder, cb) {
+        this.el = document.getElementById(id); this.cb = cb;
+        this.options = []; this.filtered = []; this.value = null; this.open = false; this.hi = -1;
+        this.el.innerHTML = `
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">${label}</label>
+          <div class="relative">
+            <input type="text" placeholder="${placeholder}" autocomplete="off"
+              class="dd-input w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl py-2.5 pl-3.5 pr-9 text-sm font-medium text-slate-800 placeholder:text-slate-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition" />
+            <button type="button" class="dd-clear hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">✕</button>
+            <svg class="dd-chev absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            <ul class="dd-list hidden absolute z-50 left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto thin-scroll p-1.5"></ul>
+          </div>`;
+        this.input = this.el.querySelector(".dd-input"); this.clearBtn = this.el.querySelector(".dd-clear");
+        this.chev = this.el.querySelector(".dd-chev"); this.list = this.el.querySelector(".dd-list");
+        this.input.addEventListener("focus", () => this.setOpen(true));
+        this.input.addEventListener("input", () => {
+          const q = this.input.value.toLowerCase();
+          this.filtered = this.options.filter(o => o.toLowerCase().includes(q));
+          this.hi = 0; this.renderList(); this.setOpen(true);
+        });
+        this.input.addEventListener("keydown", (e) => {
+          if (!this.open) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); this.hi = (this.hi + 1) % Math.max(1, this.filtered.length); this.renderList(); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); this.hi = (this.hi - 1 + this.filtered.length) % Math.max(1, this.filtered.length); this.renderList(); }
+          else if (e.key === "Enter" && this.filtered[this.hi]) { e.preventDefault(); this.select(this.filtered[this.hi]); }
+          else if (e.key === "Escape") this.setOpen(false);
+        });
+        this.clearBtn.addEventListener("click", (e) => { e.stopPropagation(); this.select(null); });
+        document.addEventListener("mousedown", (e) => { if (!this.el.contains(e.target)) this.setOpen(false); });
+      }
+      setOptions(opts) { this.options = opts; this.filtered = opts; if (this.value && !opts.includes(this.value)) this.select(null, true); else this.renderList(); }
+      select(val, silent = false) {
+        this.value = val; this.input.value = val || ""; this.filtered = this.options;
+        this.clearBtn.classList.toggle("hidden", !val); this.chev.classList.toggle("hidden", !!val);
+        this.setOpen(false); if (!silent && this.cb) this.cb();
+      }
+      setOpen(s) { this.open = s; this.list.classList.toggle("hidden", !s); this.chev.classList.toggle("rotate-180", s); if (s) this.renderList(); }
+      renderList() {
+        if (!this.filtered.length) { this.list.innerHTML = `<li class="px-3.5 py-2.5 text-sm text-slate-400">Tidak ditemukan</li>`; return; }
+        this.list.innerHTML = this.filtered.slice(0, 150).map((o, i) =>
+          `<li class="px-3.5 py-2.5 rounded-lg text-sm cursor-pointer ${i === this.hi ? 'bg-brand-600 text-white font-semibold' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'}">${o}</li>`
+        ).join("");
+        this.list.querySelectorAll("li").forEach((li, i) => {
+          li.addEventListener("mouseenter", () => { this.hi = i; });
+          li.addEventListener("mousedown", (e) => { e.preventDefault(); this.select(this.filtered[i]); });
+        });
+      }
+    }
+
+    const ddJabatan = new SearchDropdown("dd-jabatan", "Nama Jabatan", "Pilih jabatan...", applyFilter);
+    const ddLokasi = new SearchDropdown("dd-lokasi", "Lokasi Formasi", "Pilih lokasi...", applyFilter);
+    const ddJenis = new SearchDropdown("dd-jenis", "Jenis Formasi", "Pilih jenis...", applyFilter);
+    const ddPend = new SearchDropdown("dd-pendidikan", "Pendidikan", "Pilih pendidikan...", applyFilter);
+
+    async function fetchJSON(endpoint, force = false) {
+      const url = IS_LOCAL
+        ? `${endpoint}${force ? '?refresh=true' : ''}`
+        : `./data/${endpoint.replace('/api/', '').replace('/', '_')}.json?t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadPendaftar(force = false) {
+      try {
+        const json = await fetchJSON("/api/pendaftar", force);
+        if (Array.isArray(json.data) && json.data.length > 0) {
+          pendaftarData = json.data;
+          pendaftarSource = `${json.source || "pejuangpns.com"} (${json.updated_at || "live"})`;
+        }
+      } catch (_) {
+        // Tetap gunakan fallback IG BKN jika endpoint/file belum ada
+      }
+      document.getElementById("pendaftarSourceLabel").textContent = `📊 Pelamar: ${pendaftarSource}`;
+    }
+
+    async function loadAll(force = false) {
+      await loadPendaftar(force);
+      await loadFormasi(force);
+    }
+
+    async function init() {
+      renderDetail(null);
+      document.getElementById("syncMeta").textContent = IS_LOCAL ? "Mode Lokal • Realtime API BKN" : "GitHub Pages • Auto-Sync BKN";
+      await loadPendaftar(false);
+      try {
+        const json = await fetchJSON("/api/event");
+        events = (json.data || []).filter(e => e?.event_id && e?.nama_event);
+        if (events.length) {
+          const nasional = events.find(e => /casn nasional/i.test(e.nama_event));
+          activeEventId = nasional ? nasional.event_id : events[0].event_id;
+          const opts = events.map(e => `<option value="${e.event_id}" ${e.event_id === activeEventId ? 'selected' : ''}>${e.nama_event}</option>`).join("");
+          document.getElementById("eventSelect").innerHTML = opts;
+          document.getElementById("eventSelectMobile").innerHTML = opts;
+          await loadFormasi(false);
+        }
+      } catch (e) {
+        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat event: ${e.message}</div>`;
+      }
+    }
+
+    async function switchEvent(id) {
+      activeEventId = id; activeInstansi = ""; selectedId = "";
+      document.getElementById("eventSelect").value = id;
+      document.getElementById("eventSelectMobile").value = id;
+      renderDetail(null); resetDropdowns();
+      await loadFormasi(false);
+    }
+
+    async function loadFormasi(force = false) {
+      document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-400">Memuat data formasi...</div>`;
+      try {
+        const json = await fetchJSON(`/api/spf/${encodeURIComponent(activeEventId)}`, force);
+        rawData = Array.isArray(json.data) ? json.data : [];
+        instQuotaMap = new Map();
+        for (const d of rawData) if (d.instansi) instQuotaMap.set(d.instansi, (instQuotaMap.get(d.instansi) || 0) + Number(d.jumlah || 0));
+        renderSidebar(); refreshDropdownOptions(); applyFilter();
+      } catch (e) {
+        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat: ${e.message}</div>`;
+      }
+    }
+
+    function renderSidebar() {
+      const q = document.getElementById("instSearch").value.trim().toLowerCase();
+      const counts = new Map();
+      for (const d of rawData) if (d.instansi) counts.set(d.instansi, (counts.get(d.instansi) || 0) + 1);
+      const list = [...counts.entries()]
+        .filter(([name]) => !q || name.toLowerCase().includes(q))
+        .sort((a, b) => (findPendaftarRecord(b[0])?.pelamar || 0) - (findPendaftarRecord(a[0])?.pelamar || 0) || b[1] - a[1]);
+
+      document.getElementById("instList").innerHTML = `
+        <button onclick="selectInstansi('')"
+          class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left text-sm font-bold transition ${!activeInstansi ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'}">
+          <span class="truncate">Semua Instansi</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs ${!activeInstansi ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${fmtNum(rawData.length)}</span>
+        </button>
+        ${list.map(([name, cnt]) => {
+          const act = activeInstansi === name, st = findPendaftarRecord(name);
+          return `
+            <button onclick="selectInstansi('${name.replace(/'/g, "\\'")}')" title="${name}"
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${act ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' : 'text-slate-700 hover:bg-slate-50'}">
+              ${renderLogo(name, "w-10 h-10")}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1.5 text-sm ${act ? 'font-bold' : 'font-semibold'}">
+                  <span class="truncate">${name}</span>
+                  <span class="shrink-0 px-2 py-0.5 rounded-md text-xs ${act ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}">${fmtNum(cnt)}</span>
+                </div>
+                ${st ? `<div class="text-xs mt-0.5 truncate ${act ? 'text-brand-600 font-medium' : 'text-slate-400'}">${fmtNum(st.pelamar)} pelamar • ${fmtNum(st.submit)} submit</div>` : ""}
+              </div>
+            </button>`;
+        }).join("")}`;
+    }
+
+    function selectInstansi(name) { activeInstansi = name; renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter(); toggleSidebar(false); }
+    function getScopedData() { return activeInstansi ? rawData.filter(d => d.instansi === activeInstansi) : rawData; }
+    function refreshDropdownOptions() {
+      const s = getScopedData();
+      ddJabatan.setOptions([...new Set(s.map(d => d.nama_jabatan).filter(Boolean))].sort());
+      ddLokasi.setOptions([...new Set(s.map(d => d.lokasi_formasi).filter(Boolean))].sort());
+      ddJenis.setOptions([...new Set(s.map(d => d.jenis_formasi).filter(Boolean))].sort());
+      ddPend.setOptions([...new Set(s.flatMap(d => splitPend(d.nama_pendidikan || "")))].sort());
+    }
+    function resetDropdowns() { ddJabatan.select(null, true); ddLokasi.select(null, true); ddJenis.select(null, true); ddPend.select(null, true); }
+    function resetFilter() {
+      activeInstansi = ""; document.getElementById("qFree").value = ""; document.getElementById("qUmur").value = "";
+      document.getElementById("sortBy").value = "default"; document.getElementById("noStrOnly").checked = false;
+      document.getElementById("onlyBookmarks").checked = false;
+      renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter();
+    }
+
+    function applyFilter() {
+      const scoped = getScopedData(), qFree = document.getElementById("qFree").value.trim().toLowerCase();
+      const qUmur = document.getElementById("qUmur").value ? Number(document.getElementById("qUmur").value) : null;
+      const noStr = document.getElementById("noStrOnly").checked, sort = document.getElementById("sortBy").value;
+      const onlyBm = document.getElementById("onlyBookmarks").checked;
+
+      filtered = scoped.filter(d => {
+        if (onlyBm && !bookmarks.has(d.id)) return false;
+        if (noStr && String(d.is_butuh_str) === "1") return false;
+        if (qUmur !== null && ((d.usia_min != null && qUmur < Number(d.usia_min)) || (d.usia_max != null && qUmur > Number(d.usia_max)))) return false;
+        if (ddJabatan.value && d.nama_jabatan !== ddJabatan.value) return false;
+        if (ddLokasi.value && d.lokasi_formasi !== ddLokasi.value) return false;
+        if (ddJenis.value && d.jenis_formasi !== ddJenis.value) return false;
+        if (ddPend.value && !matchPend(d.nama_pendidikan, ddPend.value)) return false;
+        if (qFree && !`${d.nama_jabatan} ${d.instansi} ${d.lokasi_formasi} ${d.nama_pendidikan} ${d.jenis_formasi}`.toLowerCase().includes(qFree)) return false;
+        return true;
+      });
+
+      const sorters = {
+        peluang_desc:  (a, b) => (getInstChance(b.instansi)?.pct ?? -1) - (getInstChance(a.instansi)?.pct ?? -1),
+        pelamar_asc:   (a, b) => (findPendaftarRecord(a.instansi)?.pelamar ?? 9e12) - (findPendaftarRecord(b.instansi)?.pelamar ?? 9e12),
+        pelamar_desc:  (a, b) => (findPendaftarRecord(b.instansi)?.pelamar ?? -1) - (findPendaftarRecord(a.instansi)?.pelamar ?? -1),
+        gaji_max_desc: (a, b) => Number(b.penghasilan_max || 0) - Number(a.penghasilan_max || 0),
+        gaji_min_desc: (a, b) => Number(b.penghasilan_min || 0) - Number(a.penghasilan_min || 0),
+        gaji_min_asc:  (a, b) => Number(a.penghasilan_min || 9e12) - Number(b.penghasilan_min || 9e12),
+        kuota_desc:    (a, b) => Number(b.jumlah || 0) - Number(a.jumlah || 0),
+        kuota_asc:     (a, b) => Number(a.jumlah || 0) - Number(b.jumlah || 0),
+        usia_max_desc: (a, b) => Number(b.usia_max || 0) - Number(a.usia_max || 0),
+        jabatan_asc:   (a, b) => (a.nama_jabatan || "").localeCompare(b.nama_jabatan || ""),
+        instansi_asc:  (a, b) => (a.instansi || "").localeCompare(b.instansi || ""),
+      };
+      if (sorters[sort]) filtered.sort(sorters[sort]);
+
+      let totalKebutuhan = 0, maxGaji = 0, totPelamar = 0, totSubmit = 0; const seen = new Set();
+      for (const d of filtered) {
+        totalKebutuhan += Number(d.jumlah || 0); maxGaji = Math.max(maxGaji, Number(d.penghasilan_max || 0));
+        if (d.instansi && !seen.has(d.instansi)) {
+          seen.add(d.instansi);
+          const st = findPendaftarRecord(d.instansi);
+          if (st) { totPelamar += Number(st.pelamar || 0); totSubmit += Number(st.submit || 0); }
+        }
+      }
+      document.getElementById("statFormasi").textContent = fmtNum(filtered.length);
+      document.getElementById("statKebutuhan").textContent = fmtNum(totalKebutuhan) + " org";
+      document.getElementById("statPelamar").textContent = totPelamar ? `${fmtNum(totPelamar)} / ${fmtNum(totSubmit)}` : "-";
+      document.getElementById("statMaxGaji").textContent = fmtShortRp(maxGaji);
+      document.getElementById("bmCount").textContent = bookmarks.size;
+
+      visibleCount = 25; renderCards();
+    }
+
+    function renderCards() {
+      const listEl = document.getElementById("cardList");
+      document.getElementById("loadMoreWrap").classList.toggle("hidden", visibleCount >= filtered.length);
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-400">Tidak ada formasi yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice(0, visibleCount).map(d => {
+        const active = selectedId === d.id, starred = bookmarks.has(d.id), compared = compareIds.has(d.id);
+        const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.pct) : null;
+        return `
+          <div onclick="selectCard('${d.id}')"
+            class="cursor-pointer rounded-2xl border bg-white p-5 transition-all ${active ? 'border-brand-600 ring-2 ring-brand-500/15 shadow-md' : 'border-slate-200/90 hover:border-brand-300 hover:shadow-sm'}">
+            <div class="flex items-start gap-3.5">
+              ${renderLogo(d.instansi, "w-12 h-12")}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2">${d.nama_jabatan || "-"}</h3>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="event.stopPropagation(); toggleCompare('${d.id}')"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${compared ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 text-slate-500 hover:border-brand-400 hover:text-brand-600'}">
+                      ${compared ? '✓ Banding' : '+ Banding'}
+                    </button>
+                    <button onclick="event.stopPropagation(); toggleBm('${d.id}')" class="text-xl leading-none ${starred ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">★</button>
+                  </div>
+                </div>
+                <p class="text-sm font-medium text-slate-500 mt-1 truncate">${d.instansi || "-"}</p>
+              </div>
+            </div>
+            <p class="mt-3 text-sm text-slate-500 line-clamp-2 leading-relaxed">📍 ${d.lokasi_formasi || "-"}</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">${fmtShortRp(d.penghasilan_max)}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">${d.jenis_formasi || "-"}</span>
+                ${ch ? `<span class="px-2.5 py-1 rounded-lg border font-bold ${cc.bg}">🎯 ${ch.pct.toFixed(1)}% (${fmtNum(ch.pelamar)})</span>` : ""}
+              </div>
+              <span class="text-sm font-extrabold text-slate-800">${fmtNum(d.jumlah)} kuota</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function showMore() { visibleCount += 25; renderCards(); }
+    function toggleBm(id) { bookmarks.has(id) ? bookmarks.delete(id) : bookmarks.add(id); localStorage.setItem("casn_bm", JSON.stringify([...bookmarks])); document.getElementById("bmCount").textContent = bookmarks.size; renderCards(); }
+    function toggleCompare(id) {
+      if (compareIds.has(id)) compareIds.delete(id);
+      else { if (compareIds.size >= 3) return alert("Maksimal 3 formasi untuk dibandingkan."); compareIds.add(id); }
+      document.getElementById("compareBtn").classList.toggle("hidden", compareIds.size === 0);
+      document.getElementById("compareCount").textContent = compareIds.size; renderCards();
+    }
+    function clearCompare() { compareIds.clear(); document.getElementById("compareBtn").classList.add("hidden"); closeCompareModal(); renderCards(); }
+    function closeCompareModal() { document.getElementById("compareModal").classList.add("hidden"); }
+    function openCompareModal() {
+      const items = [...compareIds].map(id => rawData.find(x => x.id === id)).filter(Boolean);
+      const gridCols = items.length === 1 ? "md:grid-cols-1" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
+      document.getElementById("compareBody").innerHTML = `
+        <div class="grid grid-cols-1 ${gridCols} gap-5">
+          ${items.map(d => {
+            const ch = getInstChance(d.instansi);
+            return `<div class="rounded-2xl border border-slate-200 p-5 space-y-3.5 text-sm">
+              <div class="flex items-center gap-3">${renderLogo(d.instansi, "w-11 h-11")}<div class="min-w-0"><div class="font-extrabold text-slate-900 leading-snug">${d.nama_jabatan}</div><div class="text-xs text-slate-500 mt-0.5">${d.instansi}</div></div></div>
+              <div class="space-y-2 pt-3 border-t border-slate-100 text-sm">
+                <div><span class="text-slate-400">Lokasi:</span> <strong>${d.lokasi_formasi || "-"}</strong></div>
+                <div><span class="text-slate-400">Kebutuhan:</span> <strong class="text-brand-600">${fmtNum(d.jumlah)} orang</strong></div>
+                <div><span class="text-slate-400">Gaji:</span> <strong class="text-emerald-600">${fmtRp(d.penghasilan_min)} – ${fmtRp(d.penghasilan_max)}</strong></div>
+                <div><span class="text-slate-400">Usia:</span> <strong>${d.usia_min ?? "-"} – ${d.usia_max ?? "-"} thn</strong></div>
+                <div><span class="text-slate-400">Pendidikan:</span> ${d.nama_pendidikan || "-"}</div>
+                <div><span class="text-slate-400">Pelamar Instansi:</span> <strong>${ch ? `${fmtNum(ch.pelamar)} (Submit: ${fmtNum(ch.submit)}, Peluang ~${ch.pct.toFixed(1)}%)` : "-"}</strong></div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+      document.getElementById("compareModal").classList.remove("hidden");
+    }
+
+    function toggleDocCheck(fid, idx) {
+      if (!docChecks[fid]) docChecks[fid] = {};
+      docChecks[fid][idx] = !docChecks[fid][idx];
+      localStorage.setItem("casn_doc_checks", JSON.stringify(docChecks));
+      const d = rawData.find(x => x.id === fid); if (d) renderDetail(d);
+    }
+    function selectCard(id) {
+      selectedId = id; const d = rawData.find(x => x.id === id); renderCards(); renderDetail(d);
+      if (window.innerWidth < 1280) document.getElementById("mobileModal").classList.remove("hidden");
+    }
+    function closeMobileModal() { document.getElementById("mobileModal").classList.add("hidden"); }
+
+    function renderDetail(d) {
+      const html = !d ? `
+        <div class="p-20 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl mb-4">📄</div>
+          <p class="text-lg font-extrabold text-slate-800">Pilih Formasi</p>
+          <p class="text-sm text-slate-400 mt-1.5 max-w-sm mx-auto">Klik salah satu formasi di sebelah kiri untuk melihat estimasi gaji, statistik pelamar, dan checklist berkas.</p>
+        </div>` : (() => {
+          const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.pct) : null;
+          const submitPct = ch ? ((ch.submit / Math.max(1, ch.pelamar)) * 100).toFixed(1) : 0;
+          const syarat = [
+            ...(d.persyaratan || []),
+            ...(String(d.is_butuh_str) === "1" ? [{ nama: "Surat Tanda Register (STR) Tenaga Kesehatan", mandatory: 1 }] : []),
+            ...(d.jenis_formasi === "PENYANDANG DISABILITAS" ? [
+              { nama: "Surat Keterangan Disabilitas dari Unit Kesehatan Pemerintah + Surat Disabilitas", mandatory: 1 },
+              { nama: "Link Video Disabilitas", mandatory: 1 }
+            ] : [])
+          ];
+          const checkedMap = docChecks[d.id] || {}, doneCount = syarat.filter((_, i) => checkedMap[i]).length;
+
+          return `
+            <div class="p-7 border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white">
+              <div class="flex items-start gap-4">
+                ${renderLogo(d.instansi, "w-16 h-16")}
+                <div class="flex-1 min-w-0">
+                  <h2 class="text-xl font-extrabold text-slate-900 leading-snug">${d.nama_jabatan || "-"}</h2>
+                  <p class="text-base font-semibold text-slate-600 mt-1">${d.instansi || "-"}</p>
+                  <div class="flex flex-wrap gap-2 mt-3 text-xs">
+                    <span class="px-3 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">${d.nama_event || "-"}</span>
+                    <span class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">${d.jenis_pengadaan || "-"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Kebutuhan</div><div class="text-base font-extrabold text-slate-900 mt-1">${fmtNum(d.jumlah)} orang</div></div>
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Jenis Formasi</div><div class="text-base font-extrabold text-brand-600 mt-1 truncate">${d.jenis_formasi || "-"}</div></div>
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Rentang Usia</div><div class="text-base font-extrabold text-slate-900 mt-1">${d.usia_min ?? "-"} – ${d.usia_max ?? "-"} thn</div></div>
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Estimasi Gaji</div><div class="text-sm font-extrabold text-emerald-600 mt-1.5">${fmtShortRp(d.penghasilan_min)} – ${fmtShortRp(d.penghasilan_max)}</div></div>
+              </div>
+
+              ${ch ? `
+                <div class="mt-5 p-4.5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold uppercase text-slate-400">Persaingan Instansi • ${pendaftarSource}</div>
+                      <div class="text-lg font-extrabold text-slate-900 mt-1">${fmtNum(ch.pelamar)} pelamar • ${fmtNum(ch.submit)} submit (${submitPct}%)</div>
+                      <div class="text-sm text-slate-500 mt-0.5">Total kuota instansi: <strong class="text-slate-700">${fmtNum(ch.totalKuota)}</strong> • Estimasi peluang: <strong class="text-slate-800">${ch.pct.toFixed(2)}%</strong> (Rasio ${ch.rasio})</div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl border text-xs font-extrabold ${cc.bg}">${cc.label}</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3"><div class="h-full ${cc.bar}" style="width:${Math.max(2, ch.pct)}%"></div></div>
+                </div>` : ""}
+            </div>
+
+            <div class="p-7 space-y-5 text-[15px]">
+              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lokasi Penempatan</div><p class="text-slate-700 leading-relaxed">${d.lokasi_formasi || "-"}</p></div>
+              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Kualifikasi Pendidikan</div><p class="text-slate-700 leading-relaxed">${d.nama_pendidikan || "-"}</p></div>
+              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detail Penghasilan</div><p class="text-slate-800 font-bold">${fmtRp(d.penghasilan_min)} – ${fmtRp(d.penghasilan_max)}</p></div>
+              ${d.jobdesc ? `<div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Deskripsi Pekerjaan</div><p class="text-slate-700 leading-relaxed whitespace-pre-line">${d.jobdesc}</p></div>` : ""}
+              ${syarat.length ? `
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Checklist Persyaratan (${doneCount}/${syarat.length} siap)</div>
+                    <span class="text-xs font-extrabold text-brand-600">${Math.round((doneCount / syarat.length) * 100)}%</span>
+                  </div>
+                  <div class="space-y-2.5">
+                    ${syarat.map((s, i) => {
+                      const done = !!checkedMap[i];
+                      return `<label class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm cursor-pointer transition ${done ? 'border-emerald-200 bg-emerald-50/50 text-slate-400 line-through' : 'border-slate-200/80 bg-slate-50/70 text-slate-700 hover:border-brand-300'}">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDocCheck('${d.id}', ${i})" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+                        <div class="leading-relaxed"><div>${s.nama}</div>${s.mandatory === 1 ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[11px] font-bold no-underline">WAJIB</span>` : ""}</div>
+                      </label>`;
+                    }).join("")}
+                  </div>
+                </div>` : ""}
+            </div>`;
+        })();
+      document.getElementById("detailDesktop").innerHTML = html;
+      document.getElementById("detailMobile").innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!filtered.length) return alert("Tidak ada data untuk di-export.");
+      const headers = ["Jabatan", "Jenis Formasi", "Instansi", "Lokasi", "Pendidikan", "Gaji Min", "Gaji Max", "Kuota", "Pelamar Instansi", "Submit Instansi", "Peluang (%)"];
+      const rows = filtered.map(d => {
+        const ch = getInstChance(d.instansi);
+        return [d.nama_jabatan, d.jenis_formasi, d.instansi, d.lokasi_formasi, d.nama_pendidikan, d.penghasilan_min, d.penghasilan_max, d.jumlah, ch?.pelamar ?? "", ch?.submit ?? "", ch ? ch.pct.toFixed(2) : ""];
+      });
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `cek_formasi_cpns_${activeEventId}.csv`; a.click();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{
+  "source": "pejuangpns.com",
+  "updated_at": "1 Desember 2026 pukul 09",
+  "data": [
+    {
+      "instansi": "Kementerian Kehutanan",
+      "singkatan": "Kemenhut",
+      "pelamar": 54657,
+      "submit": 13281,
+      "formasi_pp": 70000,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenhut.webp"
+    },
+    {
+      "instansi": "Kementerian Hukum",
+      "singkatan": "Kemenkum",
+      "pelamar": 46526,
+      "submit": 14292,
+      "formasi_pp": 1297,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenkum.webp"
+    },
+    {
+      "instansi": "Kementerian Hak Asasi Manusia",
+      "singkatan": "KemenHAM",
+      "pelamar": 32669,
+      "submit": 9430,
+      "formasi_pp": 1000,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenham.webp"
+    },
+    {
+      "instansi": "Badan Pemeriksa Keuangan",
+      "singkatan": "BPK",
+      "pelamar": 21658,
+      "submit": 4308,
+      "formasi_pp": 952,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bpk.webp"
+    },
+    {
+      "instansi": "Kementerian Koperasi",
+      "singkatan": "Kemenkop",
+      "pelamar": 21476,
+      "submit": 6152,
+      "formasi_pp": 986,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenkop.webp"
+    },
+    {
+      "instansi": "Badan Pengawasan Keuangan dan Pembangunan",
+      "singkatan": "BPKP",
+      "pelamar": 20251,
+      "submit": 5623,
+      "formasi_pp": 2007,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bpkp.webp"
+    },
+    {
+      "instansi": "Mahkamah Agung Republik Indonesia",
+      "singkatan": "MA",
+      "pelamar": 19783,
+      "submit": 914,
+      "formasi_pp": 4430,
+      "baru_dibuka": false,
+      "logo": "./data/logos/ma.webp"
+    },
+    {
+      "instansi": "Badan Siber dan Sandi Negara",
+      "singkatan": "BSSN",
+      "pelamar": 14923,
+      "submit": 1686,
+      "formasi_pp": 200,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bssn.webp"
+    },
+    {
+      "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+      "singkatan": "Kemenimipas",
+      "pelamar": 11804,
+      "submit": 1231,
+      "formasi_pp": 10629,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenimipas.webp"
+    },
+    {
+      "instansi": "Badan Gizi Nasional",
+      "singkatan": "BGN",
+      "pelamar": 10779,
+      "submit": 1515,
+      "formasi_pp": 1618,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bgn.webp"
+    },
+    {
+      "instansi": "Kementerian Kelautan dan Perikanan",
+      "singkatan": "KKP",
+      "pelamar": 9284,
+      "submit": 2426,
+      "formasi_pp": 2132,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kkp.webp"
+    },
+    {
+      "instansi": "Kementerian Pertanian",
+      "singkatan": "Kementan",
+      "pelamar": 9045,
+      "submit": 1704,
+      "formasi_pp": 2364,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kementan.webp"
+    },
+    {
+      "instansi": "Kepolisian Negara Republik Indonesia",
+      "singkatan": "Polri",
+      "pelamar": 6027,
+      "submit": 495,
+      "formasi_pp": 750,
+      "baru_dibuka": false,
+      "logo": "./data/logos/polri.webp"
+    },
+    {
+      "instansi": "Badan Pusat Statistik",
+      "singkatan": "BPS",
+      "pelamar": 4991,
+      "submit": 695,
+      "formasi_pp": 7285,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bps.webp"
+    },
+    {
+      "instansi": "Kementerian Keuangan",
+      "singkatan": "Kemenkeu",
+      "pelamar": 4538,
+      "submit": 944,
+      "formasi_pp": 1915,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenkeu.webp"
+    },
+    {
+      "instansi": "Kementerian Kesehatan",
+      "singkatan": "Kemenkes",
+      "pelamar": 2295,
+      "submit": 194,
+      "formasi_pp": 12612,
+      "baru_dibuka": true,
+      "logo": "./data/logos/kemenkes.webp"
+    },
+    {
+      "instansi": "Kementerian Agama",
+      "singkatan": "Kemenag",
+      "pelamar": 2101,
+      "submit": 291,
+      "formasi_pp": 5840,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenag.webp"
+    },
+    {
+      "instansi": "Kejaksaan Agung Republik Indonesia",
+      "singkatan": "Kejaksaan RI",
+      "pelamar": 1761,
+      "submit": 61,
+      "formasi_pp": 1660,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kejaksaan.webp"
+    },
+    {
+      "instansi": "Kementerian Kependudukan dan Pembangunan Keluarga/BKKBN",
+      "singkatan": "Kemendukbangga",
+      "pelamar": 1579,
+      "submit": 139,
+      "formasi_pp": 1049,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemendukbangga.webp"
+    },
+    {
+      "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+      "singkatan": "Kemendikdasmen",
+      "pelamar": 475,
+      "submit": 4,
+      "formasi_pp": 3187,
+      "baru_dibuka": true,
+      "logo": "./data/logos/kemendikdasmen.webp"
+    },
+    {
+      "instansi": "Badan Intelijen Negara",
+      "singkatan": "BIN",
+      "pelamar": 329,
+      "submit": 4,
+      "formasi_pp": 300,
+      "baru_dibuka": true,
+      "logo": "./data/logos/bin.webp"
+    },
+    {
+      "instansi": "Kementerian Luar Negeri",
+      "singkatan": "Kemlu",
+      "pelamar": 110,
+      "submit": 0,
+      "formasi_pp": 285,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemlu.webp"
+    }
+  ]
+}
