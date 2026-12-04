@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cek Formasi CPNS — Realtime SSCASN BKN</title>
-  <!-- Favicon SVG -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 13L49 19.5V31C49 42 41.8 50.8 32 54C22.2 50.8 15 42 15 31V19.5L32 13Z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M24.5 32.5L29.8 37.8L40.5 26' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,29 +11,34 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#0f172a' }
-          }
+          colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#0f172a' } }
         }
       }
+    };
+    if (localStorage.getItem('cpns_theme') === 'dark' || (!localStorage.getItem('cpns_theme') && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
     }
   </script>
   <style>
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .dark .thin-scroll::-webkit-scrollbar-thumb { background: #334155; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeUp .22s ease-out; }
   </style>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 font-sans text-[15px] antialiased selection:bg-brand-100 selection:text-brand-700">
+<body class="bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans text-[15px] antialiased transition-colors duration-200 selection:bg-brand-100 selection:text-brand-700">
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90">
-    <div class="px-5 lg:px-8 h-[72px] flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800">
+    <div class="px-4 lg:px-7 h-[72px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar()" aria-label="Menu instansi" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
@@ -45,107 +49,126 @@
             <path d="M32 13L49 19.5V31C49 42 41.8 50.8 32 54C22.2 50.8 15 42 15 31V19.5L32 13Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
             <path d="M24.5 32.5L29.8 37.8L40.5 26" fill="none" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <div>
-            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">Cek Formasi CPNS</h1>
+          <div class="hidden sm:block">
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-slate-900 dark:text-white text-base lg:text-lg leading-tight tracking-tight">Cek Formasi CPNS</h1>
+              <span id="countdownPill" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="countdownText"></span>
+              </span>
+            </div>
             <div id="syncMeta" class="text-xs font-medium text-slate-400">Memuat sumber data...</div>
           </div>
         </div>
 
         <select id="eventSelect" onchange="switchEvent(this.value)"
-          class="hidden md:block ml-2 bg-slate-100/90 hover:bg-slate-200/70 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-brand-500 max-w-xs truncate cursor-pointer transition">
+          class="hidden md:block ml-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-brand-500 max-w-[230px] truncate cursor-pointer transition">
           <option>Memuat event...</option>
         </select>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openRankingModal()" title="Peta Persaingan Instansi"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+          <span>📊</span><span class="hidden md:inline">Peta Persaingan</span>
+        </button>
+        <button onclick="openSkdModal()" title="Kalkulator Passing Grade SKD & SKB"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+          <span>🧮</span><span class="hidden md:inline">Hitung SKD</span>
+        </button>
         <button id="compareBtn" onclick="openCompareModal()"
-          class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-sm font-bold text-white shadow-sm transition">
-          Bandingkan (<span id="compareCount">0</span>)
+          class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs sm:text-sm font-bold text-white shadow-sm transition">
+          ⚖️ <span class="hidden sm:inline">Banding</span> (<span id="compareCount">0</span>)
         </button>
-        <button onclick="loadAll(true)"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"/></svg>
-          <span class="hidden sm:inline">Refresh</span>
+        <button onclick="shareUrl()" title="Salin link filter aktif"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+          🔗<span class="hidden xl:inline">Bagikan</span>
         </button>
-        <button onclick="exportCSV()"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          <span class="hidden sm:inline">Export CSV</span>
+        <button onclick="toggleTheme()" id="themeBtn" title="Ganti tema Terang / Gelap"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-300 transition">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button onclick="exportCSV()" title="Export hasil ke CSV"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-500 text-xs sm:text-sm font-semibold text-white shadow-sm transition">
+          ⬇ <span class="hidden sm:inline">CSV</span>
         </button>
       </div>
     </div>
     <!-- Mobile Event Select -->
-    <div class="md:hidden px-5 pb-3">
+    <div class="md:hidden px-4 pb-3 flex items-center gap-2">
       <select id="eventSelectMobile" onchange="switchEvent(this.value)"
-        class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none"></select>
+        class="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none"></select>
+      <span id="countdownMobile" class="shrink-0 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-bold"></span>
     </div>
   </header>
 
   <div class="flex min-h-[calc(100vh-72px)]">
-    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm"></div>
 
     <!-- Sidebar Kementerian / Instansi -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[72px] left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-72px)] w-80 xl:w-[340px] bg-white border-r border-slate-200/90 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
-      <div class="p-5 border-b border-slate-100">
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[72px] left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-72px)] w-80 xl:w-[340px] bg-white dark:bg-slate-900 border-r border-slate-200/90 dark:border-slate-800 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Kementerian & Instansi</h2>
-          <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+          <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 text-2xl leading-none">&times;</button>
         </div>
         <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input id="instSearch" oninput="renderSidebar()" type="text" placeholder="Cari instansi..."
-            class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition" />
+            class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-500 transition" />
         </div>
-        <div id="pendaftarSourceLabel" class="mt-2.5 text-[11px] font-medium text-slate-400">Statistik pelamar sedang dimuat...</div>
+        <div id="pendaftarSourceLabel" class="mt-2.5 text-[11px] font-medium text-slate-400">Memuat data pelamar...</div>
       </div>
       <div id="instList" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5"></div>
     </aside>
 
     <!-- Konten Utama -->
-    <main class="flex-1 min-w-0 p-5 lg:p-7 space-y-6">
+    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:p-7 space-y-5">
       <!-- Ringkasan Statistik -->
-      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Formasi</div>
-          <div id="statFormasi" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1.5">0</div>
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Formasi</div>
+          <div id="statFormasi" class="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 tabular-nums">0</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Kebutuhan</div>
-          <div id="statKebutuhan" class="text-2xl lg:text-3xl font-extrabold text-brand-600 mt-1.5">0</div>
+          <div id="statKebutuhan" class="text-2xl lg:text-3xl font-extrabold text-brand-600 dark:text-brand-500 mt-1 tabular-nums">0</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pelamar / Submit</div>
-          <div id="statPelamar" class="text-xl lg:text-2xl font-extrabold text-amber-600 mt-2 truncate">-</div>
+          <div id="statPelamar" class="text-lg sm:text-xl lg:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1.5 truncate tabular-nums">-</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Gaji Max Tertinggi</div>
-          <div id="statMaxGaji" class="text-2xl lg:text-3xl font-extrabold text-emerald-600 mt-1.5">-</div>
+          <div id="statMaxGaji" class="text-2xl lg:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">-</div>
         </div>
       </div>
 
       <!-- Filter Panel -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div id="dd-jabatan"></div>
           <div id="dd-lokasi"></div>
           <div id="dd-jenis"></div>
           <div id="dd-pendidikan"></div>
         </div>
 
-        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+        <!-- Bar Kontrol Utama -->
+        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
             <div class="relative flex-1 min-w-[200px] max-w-xs">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="qFree" oninput="applyFilter()" type="text" placeholder="Cari kata kunci bebas..."
-                class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 transition" />
+              <input id="qFree" oninput="applyFilter()" type="text" placeholder="Cari cepat... (tekan /)"
+                class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-500 transition" />
             </div>
 
             <input id="qUmur" oninput="applyFilter()" type="number" min="17" max="60" placeholder="Umur"
               title="Filter formasi sesuai umurmu"
-              class="w-24 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-500 transition" />
+              class="w-24 px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-500 transition" />
 
             <select id="sortBy" onchange="applyFilter()"
-              class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:bg-white focus:border-brand-500 cursor-pointer">
+              class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-brand-500 cursor-pointer">
               <option value="default">Urutkan: Default</option>
               <option value="peluang_desc">Peluang Instansi Tertinggi</option>
               <option value="pelamar_asc">Pelamar Tersedikit</option>
@@ -160,161 +183,228 @@
               <option value="instansi_asc">Instansi (A → Z)</option>
             </select>
 
-            <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-700 cursor-pointer transition">
-              <input id="noStrOnly" type="checkbox" onchange="applyFilter()" class="w-4 h-4 accent-brand-600 rounded" />
-              Tanpa STR
-            </label>
-
-            <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-700 cursor-pointer transition">
-              <input id="onlyBookmarks" type="checkbox" onchange="applyFilter()" class="w-4 h-4 accent-amber-500 rounded" />
-              ★ Bookmark (<span id="bmCount">0</span>)
-            </label>
+            <!-- Grouping Toggle -->
+            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700">
+              <button type="button" id="modeLokasiBtn" onclick="setGroupMode('lokasi')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Per Lokasi</button>
+              <button type="button" id="modeJabatanBtn" onclick="setGroupMode('jabatan')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Per Jabatan</button>
+            </div>
           </div>
 
-          <button onclick="resetFilter()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-600 transition">
-            Reset Filter
+          <button onclick="resetFilter()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+            Reset
           </button>
         </div>
+
+        <!-- Quick Filter Presets -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Filter Cepat:</span>
+          <button type="button" data-preset="gaji8" onclick="togglePreset('gaji8')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">💰 Gaji ≥ 8 Juta</button>
+          <button type="button" data-preset="longgar" onclick="togglePreset('longgar')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">🟢 Persaingan Longgar (&lt; 1:1)</button>
+          <button type="button" data-preset="kuota10" onclick="togglePreset('kuota10')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">👥 Kuota ≥ 10</button>
+          <button type="button" data-preset="baru" onclick="togglePreset('baru')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">✨ Instansi Baru Dibuka</button>
+          <button type="button" data-preset="nostr" onclick="togglePreset('nostr')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">🚫 Tanpa STR</button>
+          <button type="button" data-preset="bm" onclick="togglePreset('bm')" class="preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition">★ Bookmark (<span id="bmCount">0</span>)</button>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="activeChips" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
       </div>
 
       <!-- Master-Detail Split View -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <!-- Daftar Kartu -->
         <div class="xl:col-span-5 space-y-3.5">
           <div id="cardList" class="space-y-3.5"></div>
           <div id="loadMoreWrap" class="hidden pt-1">
-            <button onclick="showMore()" class="w-full py-3 rounded-xl bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-sm font-bold text-slate-600 shadow-sm transition">
+            <button onclick="showMore()" class="w-full py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 text-sm font-bold text-slate-600 dark:text-slate-300 shadow-sm transition">
               Muat +25 Formasi Lagi
             </button>
           </div>
         </div>
 
-        <!-- Panel Detail Sticky -->
         <div class="hidden xl:block xl:col-span-7 sticky top-[92px]">
-          <div id="detailDesktop" class="max-h-[calc(100vh-112px)] overflow-y-auto thin-scroll rounded-2xl border border-slate-200/90 bg-white shadow-sm"></div>
+          <div id="detailDesktop" class="max-h-[calc(100vh-112px)] overflow-y-auto thin-scroll rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm"></div>
         </div>
       </div>
     </main>
   </div>
 
   <!-- Modal Detail Mobile -->
-  <div id="mobileModal" class="hidden xl:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex flex-col justify-end" onclick="if(event.target===this) closeMobileModal()">
-    <div class="bg-slate-50 rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200">
-        <button onclick="closeMobileModal()" class="text-sm font-bold text-slate-700">← Kembali</button>
-        <button onclick="closeMobileModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 text-lg">&times;</button>
+  <div id="mobileModal" class="hidden xl:hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+    <div class="bg-slate-50 dark:bg-slate-900 rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <button onclick="closeAllModals()" class="text-sm font-bold text-slate-700 dark:text-slate-200">← Kembali</button>
+        <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-lg">&times;</button>
       </div>
       <div id="detailMobile" class="overflow-y-auto p-4"></div>
     </div>
   </div>
 
   <!-- Modal Bandingkan -->
-  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCompareModal()">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-6xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-6xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 class="font-extrabold text-slate-900 text-lg">Perbandingan Formasi</h2>
+          <h2 class="font-extrabold text-slate-900 dark:text-white text-lg">Perbandingan Formasi</h2>
           <p class="text-sm text-slate-400">Bandingkan hingga 3 formasi pilihanmu secara berdampingan</p>
         </div>
         <div class="flex items-center gap-3">
           <button onclick="clearCompare()" class="text-sm font-semibold text-rose-600 hover:underline">Hapus Semua</button>
-          <button onclick="closeCompareModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xl">&times;</button>
+          <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xl">&times;</button>
         </div>
       </div>
       <div id="compareBody" class="p-6 overflow-auto thin-scroll"></div>
     </div>
   </div>
 
+  <!-- Modal Peta Persaingan Instansi -->
+  <div id="rankingModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h2 class="font-extrabold text-slate-900 dark:text-white text-lg">📊 Peta Persaingan Instansi</h2>
+          <p id="rankingSubtitle" class="text-xs text-slate-400 mt-0.5">Klik instansi mana saja untuk langsung menyaring daftar formasi</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="rankingSort" onchange="renderRankingList()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+            <option value="rasio_asc">Paling Longgar</option>
+            <option value="rasio_desc">Paling Ketat</option>
+            <option value="pelamar_desc">Pelamar Terbanyak</option>
+            <option value="submit_pct_desc">% Submit Tertinggi</option>
+          </select>
+          <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xl">&times;</button>
+        </div>
+      </div>
+      <div id="rankingBody" class="p-5 overflow-y-auto thin-scroll space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Modal Kalkulator SKD & SKB -->
+  <div id="skdModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h2 class="font-extrabold text-slate-900 dark:text-white text-lg">🧮 Kalkulator SKD & Nilai Akhir</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Cek ambang batas (Passing Grade) & simulasi skor 40% SKD + 60% SKB</p>
+        </div>
+        <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xl">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto thin-scroll space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kategori Formasi</label>
+          <select id="skdKat" onchange="calcSkd()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
+            <option value="umum">Umum (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166)</option>
+            <option value="cumlaude">Cumlaude / Diaspora (TIU ≥ 85, Total ≥ 311)</option>
+            <option value="khusus">Disabilitas / Papua / Daerah Tertinggal (TIU ≥ 60, Total ≥ 286)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">TWK <span class="text-slate-400 font-normal">(maks 150)</span></label>
+            <input id="inTwk" type="number" min="0" max="150" value="95" oninput="calcSkd()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-extrabold tabular-nums outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">TIU <span class="text-slate-400 font-normal">(maks 175)</span></label>
+            <input id="inTiu" type="number" min="0" max="175" value="115" oninput="calcSkd()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-extrabold tabular-nums outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">TKP <span class="text-slate-400 font-normal">(maks 225)</span></label>
+            <input id="inTkp" type="number" min="0" max="225" value="190" oninput="calcSkd()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-extrabold tabular-nums outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div id="skdResult" class="rounded-2xl p-4 border"></div>
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold uppercase text-slate-400">Simulasi Nilai SKB (Skala 0 – 100)</label>
+            <span id="skbValLabel" class="text-sm font-extrabold text-brand-600 tabular-nums">75</span>
+          </div>
+          <input id="inSkb" type="range" min="0" max="100" step="0.5" value="75" oninput="calcSkd()" class="w-full accent-brand-600" />
+          <div id="finalScoreBox" class="mt-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 flex items-center justify-between"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top & Toast -->
+  <button id="backTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Kembali ke atas"
+    class="hidden fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-slate-900 dark:bg-brand-600 text-white shadow-lg flex items-center justify-center hover:scale-105 transition">
+    ↑
+  </button>
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 translate-y-3 transition-all duration-200"></div>
+
   <script>
     const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const DEADLINE_ISO = "2026-12-21T23:59:59+07:00";
 
-    // Fallback Logo Resmi (jika pejuangpns belum menyertakan logo untuk instansi tertentu)
-    const FALLBACK_LOGOS = [
-      ["kementerian keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Logo_kementerian_keuangan_republik_indonesia.png/120px-Logo_kementerian_keuangan_republik_indonesia.png"],
-      ["kementerian kesehatan", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Logo_Kementerian_Kesehatan_Republik_Indonesia_%282024%29.png/120px-Logo_Kementerian_Kesehatan_Republik_Indonesia_%282024%29.png"],
-      ["kementerian agama", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logo_Kementerian_Agama_Republik_Indonesia.png/120px-Logo_Kementerian_Agama_Republik_Indonesia.png"],
-      ["kementerian sosial", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_Kementerian_Sosial_Republik_Indonesia.png/120px-Logo_Kementerian_Sosial_Republik_Indonesia.png"],
-      ["kementerian hukum", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Logo_of_the_Ministry_of_Law_and_Human_Rights_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Law_and_Human_Rights_of_the_Republic_of_Indonesia.svg.png"],
-      ["kementerian pertanian", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Logo_of_the_Ministry_of_Agriculture_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Agriculture_of_the_Republic_of_Indonesia.svg.png"],
-      ["kementerian kelautan", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Logo_Kementerian_Kelautan_dan_Perikanan.png/120px-Logo_Kementerian_Kelautan_dan_Perikanan.png"],
-      ["kementerian luar negeri", "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Logo_of_the_Ministry_of_Foreign_Affairs_of_the_Republic_of_Indonesia.svg/120px-Logo_of_the_Ministry_of_Foreign_Affairs_of_the_Republic_of_Indonesia.svg.png"],
-      ["kementerian kehutanan", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Logo_Kementerian_Lingkungan_Hidup_dan_Kehutanan.png/120px-Logo_Kementerian_Lingkungan_Hidup_dan_Kehutanan.png"],
-      ["pendidikan dasar", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/120px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png"],
-      ["badan pemeriksa keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Logo_BPK_RI.svg/120px-Logo_BPK_RI.svg.png"],
-      ["badan pengawasan keuangan", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Logo_BPKP.png/120px-Logo_BPKP.png"],
-      ["mahkamah agung", "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Logo_Mahkamah_Agung_RI.png/120px-Logo_Mahkamah_Agung_RI.png"],
-      ["kejaksaan", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Emblem_of_the_Attorney_General%27s_Office_of_Indonesia.svg/120px-Emblem_of_the_Attorney_General%27s_Office_of_Indonesia.svg.png"],
-      ["kepolisian negara", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Lambang_Polri.png/120px-Lambang_Polri.png"],
-      ["badan pusat statistik", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lambang_Badan_Pusat_Statistik_%28BPS%29_Indonesia.svg/120px-Lambang_Badan_Pusat_Statistik_%28BPS%29_Indonesia.svg.png"],
-      ["badan siber", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Logo_BSSN_new.png/120px-Logo_BSSN_new.png"],
-      ["badan intelijen", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Emblem_of_the_State_Intelligence_Agency_of_Indonesia.svg/120px-Emblem_of_the_State_Intelligence_Agency_of_Indonesia.svg.png"],
-      ["kependudukan", "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Logo_BKKBN_%282020%29.png/120px-Logo_BKKBN_%282020%29.png"],
-      ["badan gizi nasional", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/National_Emblem_of_Indonesia_Garuda_Pancasila.svg/120px-National_Emblem_of_Indonesia_Garuda_Pancasila.svg.png"],
-    ];
-
-    // Fallback data pelamar (IG @bkngoidofficial 1 Des 2026) jika pejuangpns belum tersinkron
-    let pendaftarData = [
-      { instansi: "Kementerian Kehutanan", pelamar: 54657, submit: 13281, logo: null },
-      { instansi: "Kementerian Hukum", pelamar: 46526, submit: 14292, logo: null },
-      { instansi: "Kementerian Hak Asasi Manusia", pelamar: 32669, submit: 9430, logo: null },
-      { instansi: "Badan Pemeriksa Keuangan", pelamar: 21658, submit: 4308, logo: null },
-      { instansi: "Kementerian Koperasi", pelamar: 21476, submit: 6152, logo: null },
-      { instansi: "Badan Pengawasan Keuangan dan Pembangunan", pelamar: 20251, submit: 5623, logo: null },
-      { instansi: "Mahkamah Agung RI", pelamar: 19783, submit: 914, logo: null },
-      { instansi: "Badan Siber dan Sandi Negara", pelamar: 14923, submit: 1686, logo: null },
-      { instansi: "Kementerian Imigrasi dan Pemasyarakatan", pelamar: 11804, submit: 1231, logo: null },
-      { instansi: "Badan Gizi Nasional", pelamar: 10779, submit: 1515, logo: null },
-      { instansi: "Kementerian Kelautan dan Perikanan", pelamar: 9284, submit: 2426, logo: null },
-      { instansi: "Kementerian Pertanian", pelamar: 9045, submit: 1704, logo: null },
-      { instansi: "Kepolisian Negara", pelamar: 6027, submit: 495, logo: null },
-      { instansi: "Badan Pusat Statistik", pelamar: 4991, submit: 695, logo: null },
-      { instansi: "Kementerian Keuangan", pelamar: 4538, submit: 944, logo: null },
-      { instansi: "Kementerian Kesehatan", pelamar: 2295, submit: 194, logo: null },
-      { instansi: "Kementerian Agama", pelamar: 2101, submit: 291, logo: null },
-      { instansi: "Kejaksaan Republik Indonesia", pelamar: 1761, submit: 61, logo: null },
-      { instansi: "Kementerian Kependudukan dan Pembangunan Keluarga", pelamar: 1579, submit: 139, logo: null },
-      { instansi: "Kementerian Pendidikan Dasar dan Menengah", pelamar: 475, submit: 4, logo: null },
-      { instansi: "Badan Intelijen Negara", pelamar: 329, submit: 4, logo: null },
-      { instansi: "Kementerian Luar Negeri", pelamar: 110, submit: 0, logo: null },
-    ];
-    let pendaftarSource = "IG @bkngoidofficial (Fallback)";
-
-    let events = [], activeEventId = "", activeInstansi = "", rawData = [], filtered = [], selectedId = "";
-    let visibleCount = 25, instQuotaMap = new Map(), compareIds = new Set();
+    let pendaftarData = [];
+    let pendaftarSource = "pejuangpns.com";
+    let events = [], activeEventId = "", activeInstansi = "", rawData = [], filtered = [], displayItems = [];
+    let selectedKey = "", visibleCount = 25, groupMode = "lokasi";
+    let instQuotaMap = new Map(), compareIds = new Set(), activePresets = new Set();
     let bookmarks = new Set(JSON.parse(localStorage.getItem("casn_bm") || "[]"));
     let docChecks = JSON.parse(localStorage.getItem("casn_doc_checks") || "{}");
+    let notesMap = JSON.parse(localStorage.getItem("casn_notes") || "{}");
 
     const fmtNum = (v) => Number(v || 0).toLocaleString("id-ID");
     const fmtRp = (v) => v ? "Rp " + fmtNum(v) : "-";
     const fmtShortRp = (v) => !v ? "-" : (Number(v) >= 1e6 ? "Rp " + (Number(v) / 1e6).toFixed(1).replace(/\.0$/, "") + " jt" : fmtRp(v));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const cleanKey = (s = "") => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 
-function findPendaftarRecord(instName = "") {
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("opacity-0", "translate-y-3"), 2200);
+    }
+
+    function updateThemeUI() {
+      const dark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeIcon").textContent = dark ? "☀️" : "🌙";
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("cpns_theme", dark ? "dark" : "light");
+      updateThemeUI();
+    }
+    updateThemeUI();
+
+    function updateCountdown() {
+      const diff = new Date(DEADLINE_ISO) - new Date();
+      const pill = document.getElementById("countdownPill");
+      const txt = document.getElementById("countdownText");
+      const mob = document.getElementById("countdownMobile");
+      if (diff <= 0) {
+        txt.textContent = "Pendaftaran Ditutup";
+        mob.textContent = "Ditutup";
+      } else {
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        txt.textContent = `Tutup ${days} hari ${hrs} jam lagi`;
+        mob.textContent = `⏳ ${days}h ${hrs}j`;
+      }
+      pill.classList.remove("hidden");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+
+    function findPendaftarRecord(instName = "") {
       const strip = (s) => cleanKey(s)
         .replace(/\b(republik indonesia|ri|agung|badan kependudukan dan keluarga berencana nasional|bkkbn)\b/g, "")
         .replace(/\s+/g, " ").trim();
       const a = strip(instName);
       if (!a) return null;
-
-      // 1. Cocok persis (termasuk singkatan)
       let hit = pendaftarData.find(item =>
         strip(item.instansi) === a || (item.singkatan && cleanKey(item.singkatan) === cleanKey(instName))
       );
       if (hit) return hit;
-
-      // 2. Cocok substring nama lengkap
       return pendaftarData.find(item => {
         const b = strip(item.instansi);
         return b.length >= 8 && (a.includes(b) || b.includes(a));
       }) || null;
-    }
-
-    function getLogoUrl(name = "") {
-      const rec = findPendaftarRecord(name);
-      if (rec?.logo) return rec.logo;
-      const low = name.toLowerCase();
-      const found = FALLBACK_LOGOS.find(([k]) => low.includes(k));
-      return found ? found[1] : null;
     }
 
     function initials(name = "") {
@@ -322,14 +412,15 @@ function findPendaftarRecord(instName = "") {
     }
 
     function renderLogo(name, sizeClass = "w-11 h-11") {
-      const url = getLogoUrl(name);
-      const init = initials(name);
+      const rec = findPendaftarRecord(name);
+      const url = rec?.logo || null;
+      const init = esc(initials(name));
       if (!url) {
-        return `<div class="${sizeClass} shrink-0 rounded-xl bg-brand-50 border border-brand-100 text-brand-700 font-extrabold text-sm flex items-center justify-center">${init}</div>`;
+        return `<div class="${sizeClass} shrink-0 rounded-xl bg-brand-50 dark:bg-brand-900/40 border border-brand-100 dark:border-brand-800 text-brand-700 dark:text-brand-300 font-extrabold text-sm flex items-center justify-center">${init}</div>`;
       }
       return `
-        <div class="${sizeClass} shrink-0 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm">
-          <img src="${url}" alt="${init}" loading="lazy" class="w-full h-full object-contain"
+        <div class="${sizeClass} shrink-0 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 flex items-center justify-center overflow-hidden shadow-sm">
+          <img src="${esc(url)}" alt="${init}" loading="lazy" class="w-full h-full object-contain"
             onerror="this.parentElement.innerHTML='<span class=\\'text-brand-700 font-extrabold text-sm\\'>${init}</span>'" />
         </div>`;
     }
@@ -337,16 +428,18 @@ function findPendaftarRecord(instName = "") {
     function getInstChance(name) {
       const st = findPendaftarRecord(name);
       if (!st || st.pelamar == null) return null;
-      const totalKuota = instQuotaMap.get(name) || 0;
-      if (totalKuota <= 0) return { ...st, pct: 0, rasio: "-", totalKuota: 0 };
+      const totalKuota = instQuotaMap.get(name) || st.formasi_pp || 0;
+      if (totalKuota <= 0) return { ...st, pct: 0, rasioNum: 9999, rasio: "-", totalKuota: 0 };
+      const rasioNum = st.pelamar / totalKuota;
       const pct = Math.min(100, (totalKuota / Math.max(1, st.pelamar)) * 100);
-      return { ...st, pct, rasio: `1 : ${(st.pelamar / totalKuota).toFixed(1).replace(/\.0$/, "")}`, totalKuota };
+      return { ...st, pct, rasioNum, rasio: `${rasioNum.toFixed(rasioNum < 10 ? 2 : 1).replace(/\.00?$/, "")} : 1`, totalKuota };
     }
 
-    function chanceBadge(pct) {
-      if (pct >= 25) return { bg: "bg-emerald-50 text-emerald-700 border-emerald-200/70", bar: "bg-emerald-500", label: "Peluang Tinggi" };
-      if (pct >= 10) return { bg: "bg-amber-50 text-amber-700 border-amber-200/70", bar: "bg-amber-500", label: "Peluang Sedang" };
-      return { bg: "bg-rose-50 text-rose-700 border-rose-200/70", bar: "bg-rose-500", label: "Persaingan Ketat" };
+    function chanceBadge(rasioNum) {
+      if (rasioNum < 1) return { bg: "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800", bar: "bg-emerald-500", label: "Longgar" };
+      if (rasioNum <= 5) return { bg: "bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200/70 dark:border-sky-800", bar: "bg-sky-500", label: "Sedang" };
+      if (rasioNum <= 20) return { bg: "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/70 dark:border-amber-800", bar: "bg-amber-500", label: "Ketat" };
+      return { bg: "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-800", bar: "bg-rose-500", label: "Sangat Ketat" };
     }
 
     function toggleSidebar(force) {
@@ -354,6 +447,10 @@ function findPendaftarRecord(instName = "") {
       const open = force !== undefined ? force : sb.classList.contains("-translate-x-full");
       sb.classList.toggle("-translate-x-full", !open);
       bd.classList.toggle("hidden", !open);
+    }
+
+    function closeAllModals() {
+      ["mobileModal", "compareModal", "rankingModal", "skdModal"].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
     function splitPend(str = "") {
@@ -376,19 +473,18 @@ function findPendaftarRecord(instName = "") {
       });
     }
 
-    // Searchable Dropdown (Skala Lebih Besar & Sleek)
     class SearchDropdown {
       constructor(id, label, placeholder, cb) {
         this.el = document.getElementById(id); this.cb = cb;
         this.options = []; this.filtered = []; this.value = null; this.open = false; this.hi = -1;
         this.el.innerHTML = `
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">${label}</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">${label}</label>
           <div class="relative">
             <input type="text" placeholder="${placeholder}" autocomplete="off"
-              class="dd-input w-full border border-slate-200 bg-slate-50 focus:bg-white rounded-xl py-2.5 pl-3.5 pr-9 text-sm font-medium text-slate-800 placeholder:text-slate-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition" />
+              class="dd-input w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 rounded-xl py-2.5 pl-3.5 pr-9 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition" />
             <button type="button" class="dd-clear hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">✕</button>
             <svg class="dd-chev absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-            <ul class="dd-list hidden absolute z-50 left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto thin-scroll p-1.5"></ul>
+            <ul class="dd-list hidden absolute z-50 left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-64 overflow-y-auto thin-scroll p-1.5"></ul>
           </div>`;
         this.input = this.el.querySelector(".dd-input"); this.clearBtn = this.el.querySelector(".dd-clear");
         this.chev = this.el.querySelector(".dd-chev"); this.list = this.el.querySelector(".dd-list");
@@ -418,7 +514,7 @@ function findPendaftarRecord(instName = "") {
       renderList() {
         if (!this.filtered.length) { this.list.innerHTML = `<li class="px-3.5 py-2.5 text-sm text-slate-400">Tidak ditemukan</li>`; return; }
         this.list.innerHTML = this.filtered.slice(0, 150).map((o, i) =>
-          `<li class="px-3.5 py-2.5 rounded-lg text-sm cursor-pointer ${i === this.hi ? 'bg-brand-600 text-white font-semibold' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'}">${o}</li>`
+          `<li class="px-3.5 py-2.5 rounded-lg text-sm cursor-pointer ${i === this.hi ? 'bg-brand-600 text-white font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700 hover:text-brand-700'}">${esc(o)}</li>`
         ).join("");
         this.list.querySelectorAll("li").forEach((li, i) => {
           li.addEventListener("mouseenter", () => { this.hi = i; });
@@ -432,71 +528,189 @@ function findPendaftarRecord(instName = "") {
     const ddJenis = new SearchDropdown("dd-jenis", "Jenis Formasi", "Pilih jenis...", applyFilter);
     const ddPend = new SearchDropdown("dd-pendidikan", "Pendidikan", "Pilih pendidikan...", applyFilter);
 
+    function renderSkeleton() {
+      document.getElementById("cardList").innerHTML = Array(5).fill(0).map(() => `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 animate-pulse space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-slate-200 dark:bg-slate-800"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
+              <div class="h-3 bg-slate-100 dark:bg-slate-800/70 rounded w-1/2"></div>
+            </div>
+          </div>
+          <div class="h-3 bg-slate-100 dark:bg-slate-800/70 rounded w-full"></div>
+          <div class="flex gap-2 pt-2">
+            <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded-lg w-20"></div>
+            <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded-lg w-24"></div>
+          </div>
+        </div>`).join("");
+    }
+
     async function fetchJSON(endpoint, force = false) {
-      const url = IS_LOCAL
-        ? `${endpoint}${force ? '?refresh=true' : ''}`
-        : `./data/${endpoint.replace('/api/', '').replace('/', '_')}.json?t=${Date.now()}`;
-      const res = await fetch(url);
+      if (IS_LOCAL) {
+        const res = await fetch(`${endpoint}${force ? '?refresh=true' : ''}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+      const name = endpoint.replace('/api/', '').replace('/', '_');
+      const isSpf = name.startsWith('spf_');
+      const res = await fetch(`./data/${name}.json${isSpf ? '.gz' : ''}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
+      if (!isSpf) return res.json();
+      const u8 = new Uint8Array(await res.arrayBuffer());
+      if (u8[0] === 0x1f && u8[1] === 0x8b) {
+        const ds = new DecompressionStream('gzip');
+        return new Response(new Blob([u8]).stream().pipeThrough(ds)).json();
+      }
+      return JSON.parse(new TextDecoder().decode(u8));
+    }
+
+    // URL State Sync
+    function readUrlState() {
+      const p = new URLSearchParams(location.search);
+      return {
+        ev: p.get("ev") || "",
+        inst: p.get("inst") || "",
+        jab: p.get("jab") || "",
+        lok: p.get("lok") || "",
+        jns: p.get("jns") || "",
+        pend: p.get("pend") || "",
+        q: p.get("q") || "",
+        umur: p.get("umur") || "",
+        sort: p.get("sort") || "default",
+        mode: p.get("mode") === "jabatan" ? "jabatan" : "lokasi",
+        presets: (p.get("p") || "").split(",").filter(Boolean),
+      };
+    }
+
+    function writeUrlState() {
+      const p = new URLSearchParams();
+      if (activeEventId) p.set("ev", activeEventId);
+      if (activeInstansi) p.set("inst", activeInstansi);
+      if (ddJabatan.value) p.set("jab", ddJabatan.value);
+      if (ddLokasi.value) p.set("lok", ddLokasi.value);
+      if (ddJenis.value) p.set("jns", ddJenis.value);
+      if (ddPend.value) p.set("pend", ddPend.value);
+      const q = document.getElementById("qFree").value.trim(); if (q) p.set("q", q);
+      const um = document.getElementById("qUmur").value; if (um) p.set("umur", um);
+      const sort = document.getElementById("sortBy").value; if (sort !== "default") p.set("sort", sort);
+      if (groupMode !== "lokasi") p.set("mode", groupMode);
+      if (activePresets.size) p.set("p", [...activePresets].join(","));
+      const qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    }
+
+    function shareUrl() {
+      writeUrlState();
+      navigator.clipboard.writeText(location.href)
+        .then(() => showToast("Link pencarian disalin ke clipboard!"))
+        .catch(() => showToast("Salin link dari address bar browser."));
+    }
+
+    function updateModeButtons() {
+      const a = "bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm";
+      const b = "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+      document.getElementById("modeLokasiBtn").className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${groupMode === "lokasi" ? a : b}`;
+      document.getElementById("modeJabatanBtn").className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${groupMode === "jabatan" ? a : b}`;
+    }
+
+    function setGroupMode(mode) {
+      groupMode = mode;
+      selectedKey = "";
+      updateModeButtons();
+      renderDetail(null);
+      applyFilter();
+    }
+
+    function updatePresetUI() {
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const on = activePresets.has(btn.dataset.preset);
+        btn.className = `preset-btn px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+          on ? "bg-brand-600 border-brand-600 text-white shadow-sm"
+             : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-400"
+        }`;
+      });
+    }
+
+    function togglePreset(key) {
+      activePresets.has(key) ? activePresets.delete(key) : activePresets.add(key);
+      updatePresetUI();
+      applyFilter();
     }
 
     async function loadPendaftar(force = false) {
       try {
         const json = await fetchJSON("/api/pendaftar", force);
-        if (Array.isArray(json.data) && json.data.length > 0) {
+        if (Array.isArray(json.data) && json.data.length) {
           pendaftarData = json.data;
           pendaftarSource = `${json.source || "pejuangpns.com"} (${json.updated_at || "live"})`;
         }
-      } catch (_) {
-        // Tetap gunakan fallback IG BKN jika endpoint/file belum ada
-      }
-      document.getElementById("pendaftarSourceLabel").textContent = `📊 Pelamar: ${pendaftarSource}`;
-    }
-
-    async function loadAll(force = false) {
-      await loadPendaftar(force);
-      await loadFormasi(force);
+      } catch (_) {}
+      document.getElementById("pendaftarSourceLabel").textContent = `📊 ${pendaftarSource}`;
     }
 
     async function init() {
+      const urlState = readUrlState();
+      groupMode = urlState.mode;
+      urlState.presets.forEach(k => activePresets.add(k));
+      document.getElementById("qFree").value = urlState.q;
+      document.getElementById("qUmur").value = urlState.umur;
+      document.getElementById("sortBy").value = urlState.sort;
+      updateModeButtons();
+      updatePresetUI();
       renderDetail(null);
-      document.getElementById("syncMeta").textContent = IS_LOCAL ? "Mode Lokal • Realtime API BKN" : "GitHub Pages • Auto-Sync BKN";
+      renderSkeleton();
+
+      document.getElementById("syncMeta").textContent = IS_LOCAL ? "Mode Lokal • API SSCASN BKN" : "GitHub Pages • Auto-Sync BKN";
       await loadPendaftar(false);
+
       try {
         const json = await fetchJSON("/api/event");
         events = (json.data || []).filter(e => e?.event_id && e?.nama_event);
         if (events.length) {
+          const fromUrl = events.find(e => e.event_id === urlState.ev);
           const nasional = events.find(e => /casn nasional/i.test(e.nama_event));
-          activeEventId = nasional ? nasional.event_id : events[0].event_id;
-          const opts = events.map(e => `<option value="${e.event_id}" ${e.event_id === activeEventId ? 'selected' : ''}>${e.nama_event}</option>`).join("");
+          activeEventId = fromUrl ? fromUrl.event_id : (nasional ? nasional.event_id : events[0].event_id);
+          const opts = events.map(e => `<option value="${esc(e.event_id)}" ${e.event_id === activeEventId ? 'selected' : ''}>${esc(e.nama_event)}</option>`).join("");
           document.getElementById("eventSelect").innerHTML = opts;
           document.getElementById("eventSelectMobile").innerHTML = opts;
-          await loadFormasi(false);
+          await loadFormasi(false, urlState);
         }
       } catch (e) {
-        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat event: ${e.message}</div>`;
+        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat event: ${esc(e.message)}</div>`;
       }
     }
 
     async function switchEvent(id) {
-      activeEventId = id; activeInstansi = ""; selectedId = "";
+      activeEventId = id; activeInstansi = ""; selectedKey = "";
       document.getElementById("eventSelect").value = id;
       document.getElementById("eventSelectMobile").value = id;
       renderDetail(null); resetDropdowns();
       await loadFormasi(false);
     }
 
-    async function loadFormasi(force = false) {
-      document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-400">Memuat data formasi...</div>`;
+    async function loadFormasi(force = false, hydrate = null) {
+      renderSkeleton();
       try {
         const json = await fetchJSON(`/api/spf/${encodeURIComponent(activeEventId)}`, force);
         rawData = Array.isArray(json.data) ? json.data : [];
         instQuotaMap = new Map();
         for (const d of rawData) if (d.instansi) instQuotaMap.set(d.instansi, (instQuotaMap.get(d.instansi) || 0) + Number(d.jumlah || 0));
-        renderSidebar(); refreshDropdownOptions(); applyFilter();
+
+        if (hydrate) {
+          if (hydrate.inst && rawData.some(d => d.instansi === hydrate.inst)) activeInstansi = hydrate.inst;
+          refreshDropdownOptions();
+          if (hydrate.jab) ddJabatan.select(hydrate.jab, true);
+          if (hydrate.lok) ddLokasi.select(hydrate.lok, true);
+          if (hydrate.jns) ddJenis.select(hydrate.jns, true);
+          if (hydrate.pend) ddPend.select(hydrate.pend, true);
+        } else {
+          refreshDropdownOptions();
+        }
+        renderSidebar();
+        applyFilter();
       } catch (e) {
-        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat: ${e.message}</div>`;
+        document.getElementById("cardList").innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 p-10 text-center text-sm text-rose-600">Gagal memuat: ${esc(e.message)}</div>`;
       }
     }
 
@@ -508,30 +722,38 @@ function findPendaftarRecord(instName = "") {
         .filter(([name]) => !q || name.toLowerCase().includes(q))
         .sort((a, b) => (findPendaftarRecord(b[0])?.pelamar || 0) - (findPendaftarRecord(a[0])?.pelamar || 0) || b[1] - a[1]);
 
-      document.getElementById("instList").innerHTML = `
-        <button onclick="selectInstansi('')"
-          class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left text-sm font-bold transition ${!activeInstansi ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'}">
+      const el = document.getElementById("instList");
+      el.innerHTML = `
+        <button data-inst="" class="inst-btn w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left text-sm font-bold transition ${!activeInstansi ? 'bg-slate-900 dark:bg-brand-600 text-white shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}">
           <span class="truncate">Semua Instansi</span>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs ${!activeInstansi ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${fmtNum(rawData.length)}</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs tabular-nums ${!activeInstansi ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${fmtNum(rawData.length)}</span>
         </button>
         ${list.map(([name, cnt]) => {
           const act = activeInstansi === name, st = findPendaftarRecord(name);
           return `
-            <button onclick="selectInstansi('${name.replace(/'/g, "\\'")}')" title="${name}"
-              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${act ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' : 'text-slate-700 hover:bg-slate-50'}">
-              ${renderLogo(name, "w-10 h-10")}
+            <button data-inst="${esc(name)}" title="${esc(name)}"
+              class="inst-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${act ? 'bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 ring-1 ring-brand-200 dark:ring-brand-700' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'}">
+              ${renderLogo(name, "w-9 h-9")}
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1.5 text-sm ${act ? 'font-bold' : 'font-semibold'}">
-                  <span class="truncate">${name}</span>
-                  <span class="shrink-0 px-2 py-0.5 rounded-md text-xs ${act ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}">${fmtNum(cnt)}</span>
+                  <span class="truncate">${esc(name)}</span>
+                  <span class="shrink-0 px-2 py-0.5 rounded-md text-xs tabular-nums ${act ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${fmtNum(cnt)}</span>
                 </div>
-                ${st ? `<div class="text-xs mt-0.5 truncate ${act ? 'text-brand-600 font-medium' : 'text-slate-400'}">${fmtNum(st.pelamar)} pelamar • ${fmtNum(st.submit)} submit</div>` : ""}
+                ${st?.pelamar != null ? `<div class="text-xs mt-0.5 truncate tabular-nums ${act ? 'text-brand-600 dark:text-brand-300 font-medium' : 'text-slate-400'}">${fmtNum(st.pelamar)} pelamar • ${fmtNum(st.submit)} submit</div>` : ""}
               </div>
             </button>`;
         }).join("")}`;
+
+      el.querySelectorAll(".inst-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectInstansi(btn.dataset.inst));
+      });
     }
 
-    function selectInstansi(name) { activeInstansi = name; renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter(); toggleSidebar(false); }
+    function selectInstansi(name) {
+      activeInstansi = name;
+      renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter(); toggleSidebar(false);
+    }
+
     function getScopedData() { return activeInstansi ? rawData.filter(d => d.instansi === activeInstansi) : rawData; }
     function refreshDropdownOptions() {
       const s = getScopedData();
@@ -542,21 +764,46 @@ function findPendaftarRecord(instName = "") {
     }
     function resetDropdowns() { ddJabatan.select(null, true); ddLokasi.select(null, true); ddJenis.select(null, true); ddPend.select(null, true); }
     function resetFilter() {
-      activeInstansi = ""; document.getElementById("qFree").value = ""; document.getElementById("qUmur").value = "";
-      document.getElementById("sortBy").value = "default"; document.getElementById("noStrOnly").checked = false;
-      document.getElementById("onlyBookmarks").checked = false;
-      renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter();
+      activeInstansi = ""; activePresets.clear();
+      document.getElementById("qFree").value = ""; document.getElementById("qUmur").value = "";
+      document.getElementById("sortBy").value = "default";
+      updatePresetUI(); renderSidebar(); resetDropdowns(); refreshDropdownOptions(); applyFilter();
+      showToast("Semua filter di-reset");
+    }
+
+    function renderActiveChips() {
+      const chips = [];
+      if (activeInstansi) chips.push({ label: `Instansi: ${activeInstansi}`, clear: () => selectInstansi("") });
+      if (ddJabatan.value) chips.push({ label: `Jabatan: ${ddJabatan.value}`, clear: () => ddJabatan.select(null) });
+      if (ddLokasi.value) chips.push({ label: `Lokasi: ${ddLokasi.value}`, clear: () => ddLokasi.select(null) });
+      if (ddJenis.value) chips.push({ label: `Jenis: ${ddJenis.value}`, clear: () => ddJenis.select(null) });
+      if (ddPend.value) chips.push({ label: `Pendidikan: ${ddPend.value}`, clear: () => ddPend.select(null) });
+      const um = document.getElementById("qUmur").value;
+      if (um) chips.push({ label: `Umur: ${um} thn`, clear: () => { document.getElementById("qUmur").value = ""; applyFilter(); } });
+
+      const wrap = document.getElementById("activeChips");
+      wrap.classList.toggle("hidden", !chips.length);
+      wrap.innerHTML = chips.map((c, i) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800 text-xs font-semibold">
+          ${esc(c.label)}
+          <button data-chip="${i}" class="hover:text-rose-500 font-bold">✕</button>
+        </span>`).join("");
+      wrap.querySelectorAll("button").forEach(b => b.addEventListener("click", () => chips[Number(b.dataset.chip)].clear()));
     }
 
     function applyFilter() {
-      const scoped = getScopedData(), qFree = document.getElementById("qFree").value.trim().toLowerCase();
+      const scoped = getScopedData();
+      const qFree = document.getElementById("qFree").value.trim().toLowerCase();
       const qUmur = document.getElementById("qUmur").value ? Number(document.getElementById("qUmur").value) : null;
-      const noStr = document.getElementById("noStrOnly").checked, sort = document.getElementById("sortBy").value;
-      const onlyBm = document.getElementById("onlyBookmarks").checked;
+      const sort = document.getElementById("sortBy").value;
 
       filtered = scoped.filter(d => {
-        if (onlyBm && !bookmarks.has(d.id)) return false;
-        if (noStr && String(d.is_butuh_str) === "1") return false;
+        if (activePresets.has("bm") && !bookmarks.has(d.id)) return false;
+        if (activePresets.has("nostr") && String(d.is_butuh_str) === "1") return false;
+        if (activePresets.has("gaji8") && Number(d.penghasilan_max || 0) < 8000000) return false;
+        if (activePresets.has("kuota10") && Number(d.jumlah || 0) < 10) return false;
+        if (activePresets.has("longgar")) { const ch = getInstChance(d.instansi); if (!ch || ch.rasioNum >= 1) return false; }
+        if (activePresets.has("baru")) { const st = findPendaftarRecord(d.instansi); if (!st?.baru_dibuka) return false; }
         if (qUmur !== null && ((d.usia_min != null && qUmur < Number(d.usia_min)) || (d.usia_max != null && qUmur > Number(d.usia_max)))) return false;
         if (ddJabatan.value && d.nama_jabatan !== ddJabatan.value) return false;
         if (ddLokasi.value && d.lokasi_formasi !== ddLokasi.value) return false;
@@ -565,6 +812,26 @@ function findPendaftarRecord(instName = "") {
         if (qFree && !`${d.nama_jabatan} ${d.instansi} ${d.lokasi_formasi} ${d.nama_pendidikan} ${d.jenis_formasi}`.toLowerCase().includes(qFree)) return false;
         return true;
       });
+
+      // Bangun displayItems (Per Lokasi vs Per Jabatan)
+      if (groupMode === "jabatan") {
+        const gMap = new Map();
+        for (const d of filtered) {
+          const gk = `${d.instansi}|||${d.nama_jabatan}`;
+          let g = gMap.get(gk);
+          if (!g) {
+            g = { ...d, _groupKey: gk, _rows: [], jumlah: 0, penghasilan_min: d.penghasilan_min, penghasilan_max: d.penghasilan_max };
+            gMap.set(gk, g);
+          }
+          g._rows.push(d);
+          g.jumlah += Number(d.jumlah || 0);
+          if (d.penghasilan_min && (!g.penghasilan_min || Number(d.penghasilan_min) < Number(g.penghasilan_min))) g.penghasilan_min = d.penghasilan_min;
+          if (d.penghasilan_max && Number(d.penghasilan_max) > Number(g.penghasilan_max || 0)) g.penghasilan_max = d.penghasilan_max;
+        }
+        displayItems = [...gMap.values()];
+      } else {
+        displayItems = filtered.map(d => ({ ...d, _groupKey: d.id, _rows: null }));
+      }
 
       const sorters = {
         peluang_desc:  (a, b) => (getInstChance(b.instansi)?.pct ?? -1) - (getInstChance(a.instansi)?.pct ?? -1),
@@ -579,79 +846,104 @@ function findPendaftarRecord(instName = "") {
         jabatan_asc:   (a, b) => (a.nama_jabatan || "").localeCompare(b.nama_jabatan || ""),
         instansi_asc:  (a, b) => (a.instansi || "").localeCompare(b.instansi || ""),
       };
-      if (sorters[sort]) filtered.sort(sorters[sort]);
+      if (sorters[sort]) displayItems.sort(sorters[sort]);
 
+      // Update Stats
       let totalKebutuhan = 0, maxGaji = 0, totPelamar = 0, totSubmit = 0; const seen = new Set();
       for (const d of filtered) {
         totalKebutuhan += Number(d.jumlah || 0); maxGaji = Math.max(maxGaji, Number(d.penghasilan_max || 0));
         if (d.instansi && !seen.has(d.instansi)) {
           seen.add(d.instansi);
           const st = findPendaftarRecord(d.instansi);
-          if (st) { totPelamar += Number(st.pelamar || 0); totSubmit += Number(st.submit || 0); }
+          if (st?.pelamar != null) { totPelamar += Number(st.pelamar); totSubmit += Number(st.submit || 0); }
         }
       }
-      document.getElementById("statFormasi").textContent = fmtNum(filtered.length);
+      document.getElementById("statFormasi").textContent = fmtNum(displayItems.length) + (groupMode === "jabatan" ? " jab" : "");
       document.getElementById("statKebutuhan").textContent = fmtNum(totalKebutuhan) + " org";
       document.getElementById("statPelamar").textContent = totPelamar ? `${fmtNum(totPelamar)} / ${fmtNum(totSubmit)}` : "-";
       document.getElementById("statMaxGaji").textContent = fmtShortRp(maxGaji);
       document.getElementById("bmCount").textContent = bookmarks.size;
 
-      visibleCount = 25; renderCards();
+      renderActiveChips();
+      writeUrlState();
+      visibleCount = 25;
+      renderCards();
     }
 
     function renderCards() {
       const listEl = document.getElementById("cardList");
-      document.getElementById("loadMoreWrap").classList.toggle("hidden", visibleCount >= filtered.length);
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-400">Tidak ada formasi yang cocok dengan filter.</div>`;
+      document.getElementById("loadMoreWrap").classList.toggle("hidden", visibleCount >= displayItems.length);
+      if (!displayItems.length) {
+        listEl.innerHTML = `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center text-sm text-slate-400">Tidak ada formasi yang cocok dengan filter.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.slice(0, visibleCount).map(d => {
-        const active = selectedId === d.id, starred = bookmarks.has(d.id), compared = compareIds.has(d.id);
-        const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.pct) : null;
+      listEl.innerHTML = displayItems.slice(0, visibleCount).map((d, idx) => {
+        const key = d._groupKey;
+        const active = selectedKey === key;
+        const isGrp = !!d._rows;
+        const starred = !isGrp && bookmarks.has(d.id);
+        const compared = !isGrp && compareIds.has(d.id);
+        const hasNote = !isGrp && !!notesMap[d.id];
+        const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.rasioNum) : null;
+
         return `
-          <div onclick="selectCard('${d.id}')"
-            class="cursor-pointer rounded-2xl border bg-white p-5 transition-all ${active ? 'border-brand-600 ring-2 ring-brand-500/15 shadow-md' : 'border-slate-200/90 hover:border-brand-300 hover:shadow-sm'}">
+          <div data-idx="${idx}"
+            class="card-item cursor-pointer rounded-2xl border bg-white dark:bg-slate-900 p-5 transition-all hover:-translate-y-0.5 ${active ? 'border-brand-600 ring-2 ring-brand-500/20 shadow-md' : 'border-slate-200/90 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-sm'}">
             <div class="flex items-start gap-3.5">
               ${renderLogo(d.instansi, "w-12 h-12")}
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2">${d.nama_jabatan || "-"}</h3>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="event.stopPropagation(); toggleCompare('${d.id}')"
-                      class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${compared ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 text-slate-500 hover:border-brand-400 hover:text-brand-600'}">
-                      ${compared ? '✓ Banding' : '+ Banding'}
-                    </button>
-                    <button onclick="event.stopPropagation(); toggleBm('${d.id}')" class="text-xl leading-none ${starred ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">★</button>
-                  </div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">${esc(d.nama_jabatan || "-")}</h3>
+                  ${!isGrp ? `
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button onclick="event.stopPropagation(); toggleCompare('${esc(d.id)}')"
+                        class="px-2 py-1 rounded-lg text-xs font-bold border transition ${compared ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-400 hover:text-brand-600'}">
+                        ${compared ? '✓' : '+'} Banding
+                      </button>
+                      <button onclick="event.stopPropagation(); toggleBm('${esc(d.id)}')" class="text-xl leading-none ${starred ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">★</button>
+                    </div>` : `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${d._rows.length} lokasi</span>`}
                 </div>
-                <p class="text-sm font-medium text-slate-500 mt-1 truncate">${d.instansi || "-"}</p>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">${esc(d.instansi || "-")}</p>
               </div>
             </div>
-            <p class="mt-3 text-sm text-slate-500 line-clamp-2 leading-relaxed">📍 ${d.lokasi_formasi || "-"}</p>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">${fmtShortRp(d.penghasilan_max)}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">${d.jenis_formasi || "-"}</span>
-                ${ch ? `<span class="px-2.5 py-1 rounded-lg border font-bold ${cc.bg}">🎯 ${ch.pct.toFixed(1)}% (${fmtNum(ch.pelamar)})</span>` : ""}
+            <p class="mt-3 text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+              📍 ${isGrp ? `${d._rows.length} unit penempatan (klik untuk lihat semua)` : esc(d.lokasi_formasi || "-")}
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">${fmtShortRp(d.penghasilan_max)}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold">${esc(d.jenis_formasi || "-")}</span>
+                ${ch ? `<span class="px-2.5 py-1 rounded-lg border font-bold tabular-nums ${cc.bg}">${cc.label} (${ch.rasio})</span>` : ""}
+                ${hasNote ? `<span class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold">📝 Catatan</span>` : ""}
               </div>
-              <span class="text-sm font-extrabold text-slate-800">${fmtNum(d.jumlah)} kuota</span>
+              <span class="text-sm font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">${fmtNum(d.jumlah)} kuota</span>
             </div>
           </div>`;
       }).join("");
+
+      listEl.querySelectorAll(".card-item").forEach(el => {
+        el.addEventListener("click", () => selectItem(displayItems[Number(el.dataset.idx)]));
+      });
     }
 
     function showMore() { visibleCount += 25; renderCards(); }
-    function toggleBm(id) { bookmarks.has(id) ? bookmarks.delete(id) : bookmarks.add(id); localStorage.setItem("casn_bm", JSON.stringify([...bookmarks])); document.getElementById("bmCount").textContent = bookmarks.size; renderCards(); }
+    function toggleBm(id) {
+      const added = !bookmarks.has(id);
+      added ? bookmarks.add(id) : bookmarks.delete(id);
+      localStorage.setItem("casn_bm", JSON.stringify([...bookmarks]));
+      document.getElementById("bmCount").textContent = bookmarks.size;
+      renderCards();
+      showToast(added ? "Disimpan ke Bookmark ★" : "Dihapus dari Bookmark");
+    }
     function toggleCompare(id) {
       if (compareIds.has(id)) compareIds.delete(id);
-      else { if (compareIds.size >= 3) return alert("Maksimal 3 formasi untuk dibandingkan."); compareIds.add(id); }
+      else { if (compareIds.size >= 3) return showToast("Maksimal bandingkan 3 formasi."); compareIds.add(id); showToast("Ditambahkan ke perbandingan"); }
       document.getElementById("compareBtn").classList.toggle("hidden", compareIds.size === 0);
       document.getElementById("compareCount").textContent = compareIds.size; renderCards();
     }
-    function clearCompare() { compareIds.clear(); document.getElementById("compareBtn").classList.add("hidden"); closeCompareModal(); renderCards(); }
-    function closeCompareModal() { document.getElementById("compareModal").classList.add("hidden"); }
+    function clearCompare() { compareIds.clear(); document.getElementById("compareBtn").classList.add("hidden"); closeAllModals(); renderCards(); }
+
     function openCompareModal() {
       const items = [...compareIds].map(id => rawData.find(x => x.id === id)).filter(Boolean);
       const gridCols = items.length === 1 ? "md:grid-cols-1" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
@@ -659,20 +951,142 @@ function findPendaftarRecord(instName = "") {
         <div class="grid grid-cols-1 ${gridCols} gap-5">
           ${items.map(d => {
             const ch = getInstChance(d.instansi);
-            return `<div class="rounded-2xl border border-slate-200 p-5 space-y-3.5 text-sm">
-              <div class="flex items-center gap-3">${renderLogo(d.instansi, "w-11 h-11")}<div class="min-w-0"><div class="font-extrabold text-slate-900 leading-snug">${d.nama_jabatan}</div><div class="text-xs text-slate-500 mt-0.5">${d.instansi}</div></div></div>
-              <div class="space-y-2 pt-3 border-t border-slate-100 text-sm">
-                <div><span class="text-slate-400">Lokasi:</span> <strong>${d.lokasi_formasi || "-"}</strong></div>
+            return `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 text-sm">
+              <div class="flex items-center gap-3">${renderLogo(d.instansi, "w-11 h-11")}<div class="min-w-0"><div class="font-extrabold text-slate-900 dark:text-white leading-snug">${esc(d.nama_jabatan)}</div><div class="text-xs text-slate-500 mt-0.5">${esc(d.instansi)}</div></div></div>
+              <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div><span class="text-slate-400">Lokasi:</span> <strong>${esc(d.lokasi_formasi || "-")}</strong></div>
                 <div><span class="text-slate-400">Kebutuhan:</span> <strong class="text-brand-600">${fmtNum(d.jumlah)} orang</strong></div>
                 <div><span class="text-slate-400">Gaji:</span> <strong class="text-emerald-600">${fmtRp(d.penghasilan_min)} – ${fmtRp(d.penghasilan_max)}</strong></div>
                 <div><span class="text-slate-400">Usia:</span> <strong>${d.usia_min ?? "-"} – ${d.usia_max ?? "-"} thn</strong></div>
-                <div><span class="text-slate-400">Pendidikan:</span> ${d.nama_pendidikan || "-"}</div>
-                <div><span class="text-slate-400">Pelamar Instansi:</span> <strong>${ch ? `${fmtNum(ch.pelamar)} (Submit: ${fmtNum(ch.submit)}, Peluang ~${ch.pct.toFixed(1)}%)` : "-"}</strong></div>
+                <div><span class="text-slate-400">Pendidikan:</span> ${esc(d.nama_pendidikan || "-")}</div>
+                <div><span class="text-slate-400">Persaingan Instansi:</span> <strong>${ch ? `${fmtNum(ch.pelamar)} pelamar (Rasio ${ch.rasio})` : "-"}</strong></div>
+                ${notesMap[d.id] ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs"><strong>Catatan:</strong> ${esc(notesMap[d.id])}</div>` : ""}
               </div>
             </div>`;
           }).join("")}
         </div>`;
       document.getElementById("compareModal").classList.remove("hidden");
+    }
+
+    // Modal Peta Persaingan Instansi
+    function openRankingModal() {
+      document.getElementById("rankingSubtitle").textContent = `${pendaftarSource} • Klik instansi untuk memfilter formasi`;
+      renderRankingList();
+      document.getElementById("rankingModal").classList.remove("hidden");
+    }
+
+    function renderRankingList() {
+      const sort = document.getElementById("rankingSort").value;
+      let items = pendaftarData.filter(x => x.pelamar != null).map(st => {
+        const matchedName = [...instQuotaMap.keys()].find(k => findPendaftarRecord(k) === st) || st.instansi;
+        const kuota = instQuotaMap.get(matchedName) || st.formasi_pp || 0;
+        const rasioNum = kuota > 0 ? st.pelamar / kuota : 9999;
+        const submitPct = st.pelamar > 0 ? (st.submit / st.pelamar) * 100 : 0;
+        return { ...st, matchedName, kuota, rasioNum, submitPct };
+      });
+      const maxPelamar = Math.max(1, ...items.map(i => i.pelamar));
+
+      if (sort === "rasio_asc") items.sort((a, b) => a.rasioNum - b.rasioNum);
+      if (sort === "rasio_desc") items.sort((a, b) => b.rasioNum - a.rasioNum);
+      if (sort === "pelamar_desc") items.sort((a, b) => b.pelamar - a.pelamar);
+      if (sort === "submit_pct_desc") items.sort((a, b) => b.submitPct - a.submitPct);
+
+      const el = document.getElementById("rankingBody");
+      el.innerHTML = items.map((it, idx) => {
+        const cc = chanceBadge(it.rasioNum);
+        const wTotal = Math.max(2, (it.pelamar / maxPelamar) * 100);
+        const wSub = Math.min(100, it.submitPct);
+        return `
+          <div data-inst="${esc(it.matchedName)}" class="rank-row cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-brand-500 p-4 transition bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center gap-3.5">
+              <span class="w-6 text-sm font-extrabold text-slate-400 tabular-nums text-center">${idx + 1}</span>
+              ${renderLogo(it.matchedName, "w-10 h-10")}
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-bold text-slate-900 dark:text-white truncate">${esc(it.instansi)}</span>
+                    ${it.baru_dibuka ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Baru dibuka</span>` : ""}
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold tabular-nums ${cc.bg}">${cc.label} • ${it.rasioNum < 999 ? it.rasioNum.toFixed(it.rasioNum < 10 ? 2 : 1) + ' : 1' : '-'}</span>
+                </div>
+                <div class="mt-2 h-2.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-brand-200 dark:bg-brand-900 flex" style="width:${wTotal}%">
+                    <div class="h-full rounded-full bg-brand-600" style="width:${wSub}%"></div>
+                  </div>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span>Pelamar: <strong class="text-slate-800 dark:text-slate-200">${fmtNum(it.pelamar)}</strong></span>
+                  <span>Submit: <strong class="text-brand-600 dark:text-brand-400">${fmtNum(it.submit)}</strong> (${it.submitPct.toFixed(1)}%)</span>
+                  <span>Kuota: <strong class="text-slate-800 dark:text-slate-200">${fmtNum(it.kuota)}</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      el.querySelectorAll(".rank-row").forEach(row => {
+        row.addEventListener("click", () => {
+          closeAllModals();
+          if (instQuotaMap.has(row.dataset.inst)) selectInstansi(row.dataset.inst);
+          else showToast("Instansi ini belum tampil di event aktif.");
+        });
+      });
+    }
+
+    // Modal Kalkulator SKD & SKB
+    function openSkdModal() { calcSkd(); document.getElementById("skdModal").classList.remove("hidden"); }
+    function calcSkd() {
+      const kat = document.getElementById("skdKat").value;
+      const twk = Math.min(150, Math.max(0, Number(document.getElementById("inTwk").value || 0)));
+      const tiu = Math.min(175, Math.max(0, Number(document.getElementById("inTiu").value || 0)));
+      const tkp = Math.min(225, Math.max(0, Number(document.getElementById("inTkp").value || 0)));
+      const skb = Number(document.getElementById("inSkb").value || 0);
+      const total = twk + tiu + tkp;
+
+      let lolos = false, alasan = [];
+      if (kat === "umum") {
+        if (twk < 65) alasan.push("TWK < 65");
+        if (tiu < 80) alasan.push("TIU < 80");
+        if (tkp < 166) alasan.push("TKP < 166");
+        lolos = alasan.length === 0;
+      } else if (kat === "cumlaude") {
+        if (tiu < 85) alasan.push("TIU < 85");
+        if (total < 311) alasan.push("Total < 311");
+        lolos = alasan.length === 0;
+      } else {
+        if (tiu < 60) alasan.push("TIU < 60");
+        if (total < 286) alasan.push("Total < 286");
+        lolos = alasan.length === 0;
+      }
+
+      const resEl = document.getElementById("skdResult");
+      resEl.className = `rounded-2xl p-4 border ${lolos ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800"}`;
+      resEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase ${lolos ? "text-emerald-600" : "text-rose-600"}">${lolos ? "✓ Lolos Passing Grade SKD" : "✕ Belum Memenuhi Passing Grade"}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${lolos ? "Semua ambang batas kategori terpenuhi." : "Kurang di: " + alasan.join(", ")}</div>
+          </div>
+          <div class="text-2xl font-extrabold tabular-nums ${lolos ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}">${total}<span class="text-xs font-semibold opacity-60">/550</span></div>
+        </div>`;
+
+      const skdScaled = (total / 550) * 100;
+      const finalScore = (skdScaled * 0.4) + (skb * 0.6);
+      document.getElementById("skbValLabel").textContent = skb;
+      document.getElementById("finalScoreBox").innerHTML = `
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-400">Estimasi Nilai Akhir (40% SKD + 60% SKB)</div>
+          <div class="text-xs text-slate-500 mt-0.5 tabular-nums">SKD: ${(skdScaled * 0.4).toFixed(2)} + SKB: ${(skb * 0.6).toFixed(2)}</div>
+        </div>
+        <div class="text-2xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">${finalScore.toFixed(2)}</div>`;
+    }
+
+    function saveNote(fid, val) {
+      if (val.trim()) notesMap[fid] = val.trim();
+      else delete notesMap[fid];
+      localStorage.setItem("casn_notes", JSON.stringify(notesMap));
+      renderCards();
+      showToast("Catatan tersimpan");
     }
 
     function toggleDocCheck(fid, idx) {
@@ -681,20 +1095,29 @@ function findPendaftarRecord(instName = "") {
       localStorage.setItem("casn_doc_checks", JSON.stringify(docChecks));
       const d = rawData.find(x => x.id === fid); if (d) renderDetail(d);
     }
-    function selectCard(id) {
-      selectedId = id; const d = rawData.find(x => x.id === id); renderCards(); renderDetail(d);
+
+    function selectItem(item) {
+      selectedKey = item._groupKey;
+      renderCards();
+      renderDetail(item);
       if (window.innerWidth < 1280) document.getElementById("mobileModal").classList.remove("hidden");
     }
-    function closeMobileModal() { document.getElementById("mobileModal").classList.add("hidden"); }
+
+    function openSingleFromGroup(id) {
+      const d = rawData.find(x => x.id === id);
+      if (d) renderDetail({ ...d, _groupKey: d.id, _rows: null });
+    }
 
     function renderDetail(d) {
       const html = !d ? `
         <div class="p-20 text-center">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl mb-4">📄</div>
-          <p class="text-lg font-extrabold text-slate-800">Pilih Formasi</p>
-          <p class="text-sm text-slate-400 mt-1.5 max-w-sm mx-auto">Klik salah satu formasi di sebelah kiri untuk melihat estimasi gaji, statistik pelamar, dan checklist berkas.</p>
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-3xl mb-4">📄</div>
+          <p class="text-lg font-extrabold text-slate-800 dark:text-white">Pilih Formasi</p>
+          <p class="text-sm text-slate-400 mt-1.5 max-w-sm mx-auto">Klik salah satu formasi di sebelah kiri untuk melihat gaji, PDF pengumuman resmi, persaingan, dan checklist berkas.</p>
         </div>` : (() => {
-          const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.pct) : null;
+          const isGrp = !!d._rows;
+          const rec = findPendaftarRecord(d.instansi);
+          const ch = getInstChance(d.instansi), cc = ch ? chanceBadge(ch.rasioNum) : null;
           const submitPct = ch ? ((ch.submit / Math.max(1, ch.pelamar)) * 100).toFixed(1) : 0;
           const syarat = [
             ...(d.persyaratan || []),
@@ -705,59 +1128,100 @@ function findPendaftarRecord(instName = "") {
             ] : [])
           ];
           const checkedMap = docChecks[d.id] || {}, doneCount = syarat.filter((_, i) => checkedMap[i]).length;
+          const docs = rec?.dokumen || [];
 
           return `
-            <div class="p-7 border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white">
+            <div class="p-6 sm:p-7 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 dark:from-slate-800/40 to-white dark:to-slate-900">
               <div class="flex items-start gap-4">
                 ${renderLogo(d.instansi, "w-16 h-16")}
                 <div class="flex-1 min-w-0">
-                  <h2 class="text-xl font-extrabold text-slate-900 leading-snug">${d.nama_jabatan || "-"}</h2>
-                  <p class="text-base font-semibold text-slate-600 mt-1">${d.instansi || "-"}</p>
+                  <h2 class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">${esc(d.nama_jabatan || "-")}</h2>
+                  <p class="text-base font-semibold text-slate-600 dark:text-slate-300 mt-1">${esc(d.instansi || "-")}</p>
                   <div class="flex flex-wrap gap-2 mt-3 text-xs">
-                    <span class="px-3 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">${d.nama_event || "-"}</span>
-                    <span class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">${d.jenis_pengadaan || "-"}</span>
+                    <span class="px-3 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-700 dark:text-brand-300 font-bold">${esc(d.nama_event || "-")}</span>
+                    <span class="px-3 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300 font-bold">${esc(d.jenis_pengadaan || "-")}</span>
                   </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-6">
-                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Kebutuhan</div><div class="text-base font-extrabold text-slate-900 mt-1">${fmtNum(d.jumlah)} orang</div></div>
-                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Jenis Formasi</div><div class="text-base font-extrabold text-brand-600 mt-1 truncate">${d.jenis_formasi || "-"}</div></div>
-                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Rentang Usia</div><div class="text-base font-extrabold text-slate-900 mt-1">${d.usia_min ?? "-"} – ${d.usia_max ?? "-"} thn</div></div>
-                <div class="bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Estimasi Gaji</div><div class="text-sm font-extrabold text-emerald-600 mt-1.5">${fmtShortRp(d.penghasilan_min)} – ${fmtShortRp(d.penghasilan_max)}</div></div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+                <div class="bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Kebutuhan</div><div class="text-base font-extrabold text-slate-900 dark:text-white mt-1 tabular-nums">${fmtNum(d.jumlah)} org</div></div>
+                <div class="bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Jenis Formasi</div><div class="text-base font-extrabold text-brand-600 dark:text-brand-400 mt-1 truncate">${esc(d.jenis_formasi || "-")}</div></div>
+                <div class="bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Rentang Usia</div><div class="text-base font-extrabold text-slate-900 dark:text-white mt-1 tabular-nums">${d.usia_min ?? "-"} – ${d.usia_max ?? "-"} thn</div></div>
+                <div class="bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5"><div class="text-[11px] font-bold uppercase text-slate-400">Estimasi Gaji</div><div class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular-nums">${fmtShortRp(d.penghasilan_min)} – ${fmtShortRp(d.penghasilan_max)}</div></div>
               </div>
 
               ${ch ? `
-                <div class="mt-5 p-4.5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-sm">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div class="text-xs font-bold uppercase text-slate-400">Persaingan Instansi • ${pendaftarSource}</div>
-                      <div class="text-lg font-extrabold text-slate-900 mt-1">${fmtNum(ch.pelamar)} pelamar • ${fmtNum(ch.submit)} submit (${submitPct}%)</div>
-                      <div class="text-sm text-slate-500 mt-0.5">Total kuota instansi: <strong class="text-slate-700">${fmtNum(ch.totalKuota)}</strong> • Estimasi peluang: <strong class="text-slate-800">${ch.pct.toFixed(2)}%</strong> (Rasio ${ch.rasio})</div>
+                      <div class="text-xs font-bold uppercase text-slate-400">Persaingan Instansi • ${esc(pendaftarSource)}</div>
+                      <div class="text-lg font-extrabold text-slate-900 dark:text-white mt-1 tabular-nums">${fmtNum(ch.pelamar)} pelamar • ${fmtNum(ch.submit)} submit (${submitPct}%)</div>
+                      <div class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">Kuota instansi: <strong class="text-slate-700 dark:text-slate-200">${fmtNum(ch.totalKuota)}</strong> • Peluang: <strong class="text-slate-800 dark:text-white">${ch.pct.toFixed(2)}%</strong> (Rasio ${ch.rasio})</div>
                     </div>
                     <span class="px-3 py-1.5 rounded-xl border text-xs font-extrabold ${cc.bg}">${cc.label}</span>
                   </div>
-                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3"><div class="h-full ${cc.bar}" style="width:${Math.max(2, ch.pct)}%"></div></div>
+                  <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mt-3"><div class="h-full ${cc.bar}" style="width:${Math.max(2, ch.pct)}%"></div></div>
+                </div>` : ""}
+
+              <!-- PDF Pengumuman & Portal Resmi Instansi -->
+              ${(docs.length || rec?.portal) ? `
+                <div class="mt-4 flex flex-wrap gap-2">
+                  ${docs.filter(x => x.pdf).map(x => `
+                    <a href="${esc(x.pdf)}" target="_blank" rel="noopener"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800 text-xs font-bold transition">
+                      📄 ${esc(x.judul.length > 40 ? x.judul.slice(0, 40) + "…" : x.judul)} (PDF)
+                    </a>`).join("")}
+                  ${rec?.portal ? `
+                    <a href="${esc(rec.portal)}" target="_blank" rel="noopener"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 text-brand-700 dark:text-brand-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition">
+                      🌐 Portal Rekrutmen Instansi ↗
+                    </a>` : ""}
                 </div>` : ""}
             </div>
 
-            <div class="p-7 space-y-5 text-[15px]">
-              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lokasi Penempatan</div><p class="text-slate-700 leading-relaxed">${d.lokasi_formasi || "-"}</p></div>
-              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Kualifikasi Pendidikan</div><p class="text-slate-700 leading-relaxed">${d.nama_pendidikan || "-"}</p></div>
-              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detail Penghasilan</div><p class="text-slate-800 font-bold">${fmtRp(d.penghasilan_min)} – ${fmtRp(d.penghasilan_max)}</p></div>
-              ${d.jobdesc ? `<div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Deskripsi Pekerjaan</div><p class="text-slate-700 leading-relaxed whitespace-pre-line">${d.jobdesc}</p></div>` : ""}
+            <div class="p-6 sm:p-7 space-y-5 text-[15px]">
+              ${isGrp ? `
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Daftar Penempatan (${d._rows.length} lokasi)</div>
+                  <div class="max-h-72 overflow-y-auto thin-scroll divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                    ${d._rows.map(r => `
+                      <div onclick="openSingleFromGroup('${esc(r.id)}')" class="cursor-pointer flex items-center justify-between gap-3 px-4 py-3 hover:bg-brand-50/50 dark:hover:bg-slate-800 transition text-sm">
+                        <div class="min-w-0">
+                          <div class="font-semibold text-slate-800 dark:text-slate-200">${esc(r.lokasi_formasi || "-")}</div>
+                          <div class="text-xs text-slate-400">${esc(r.jenis_formasi || "-")}</div>
+                        </div>
+                        <span class="shrink-0 font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">${fmtNum(r.jumlah)} org →</span>
+                      </div>`).join("")}
+                  </div>
+                </div>` : `
+                <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lokasi Penempatan</div><p class="text-slate-700 dark:text-slate-300 leading-relaxed">${esc(d.lokasi_formasi || "-")}</p></div>
+                <!-- Catatan Pribadi -->
+                <div class="rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/60 p-4">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">📝 Catatan Pribadi (Tersimpan di Browser)</label>
+                    <button onclick="saveNote('${esc(d.id)}', this.closest('div').nextElementSibling.value)" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Simpan</button>
+                  </div>
+                  <textarea rows="2" placeholder="Tulis catatan sendiri (mis: butuh TOEFL 450, dekat rumah, prioritas 1)..."
+                    onblur="saveNote('${esc(d.id)}', this.value)"
+                    class="w-full bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 rounded-xl px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-brand-500">${esc(notesMap[d.id] || "")}</textarea>
+                </div>`}
+
+              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Kualifikasi Pendidikan</div><p class="text-slate-700 dark:text-slate-300 leading-relaxed">${esc(d.nama_pendidikan || "-")}</p></div>
+              <div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detail Penghasilan</div><p class="text-slate-800 dark:text-slate-100 font-bold tabular-nums">${fmtRp(d.penghasilan_min)} – ${fmtRp(d.penghasilan_max)}</p></div>
+              ${d.jobdesc ? `<div><div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Deskripsi Pekerjaan</div><p class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(d.jobdesc)}</p></div>` : ""}
               ${syarat.length ? `
                 <div>
                   <div class="flex items-center justify-between mb-3">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Checklist Persyaratan (${doneCount}/${syarat.length} siap)</div>
-                    <span class="text-xs font-extrabold text-brand-600">${Math.round((doneCount / syarat.length) * 100)}%</span>
+                    <span class="text-xs font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">${Math.round((doneCount / syarat.length) * 100)}%</span>
                   </div>
                   <div class="space-y-2.5">
                     ${syarat.map((s, i) => {
                       const done = !!checkedMap[i];
-                      return `<label class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm cursor-pointer transition ${done ? 'border-emerald-200 bg-emerald-50/50 text-slate-400 line-through' : 'border-slate-200/80 bg-slate-50/70 text-slate-700 hover:border-brand-300'}">
-                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDocCheck('${d.id}', ${i})" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
-                        <div class="leading-relaxed"><div>${s.nama}</div>${s.mandatory === 1 ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[11px] font-bold no-underline">WAJIB</span>` : ""}</div>
+                      return `<label class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm cursor-pointer transition ${done ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 text-slate-400 line-through' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-700 dark:text-slate-200 hover:border-brand-300'}">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDocCheck('${esc(d.id)}', ${i})" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+                        <div class="leading-relaxed"><div>${s.nama}</div>${s.mandatory === 1 ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300 text-[11px] font-bold no-underline">WAJIB</span>` : ""}</div>
                       </label>`;
                     }).join("")}
                   </div>
@@ -769,17 +1233,30 @@ function findPendaftarRecord(instName = "") {
     }
 
     function exportCSV() {
-      if (!filtered.length) return alert("Tidak ada data untuk di-export.");
-      const headers = ["Jabatan", "Jenis Formasi", "Instansi", "Lokasi", "Pendidikan", "Gaji Min", "Gaji Max", "Kuota", "Pelamar Instansi", "Submit Instansi", "Peluang (%)"];
+      if (!filtered.length) return showToast("Tidak ada data untuk di-export.");
+      const headers = ["Jabatan", "Jenis Formasi", "Instansi", "Lokasi", "Pendidikan", "Gaji Min", "Gaji Max", "Kuota", "Pelamar Instansi", "Submit Instansi", "Rasio", "Catatan"];
       const rows = filtered.map(d => {
         const ch = getInstChance(d.instansi);
-        return [d.nama_jabatan, d.jenis_formasi, d.instansi, d.lokasi_formasi, d.nama_pendidikan, d.penghasilan_min, d.penghasilan_max, d.jumlah, ch?.pelamar ?? "", ch?.submit ?? "", ch ? ch.pct.toFixed(2) : ""];
+        return [d.nama_jabatan, d.jenis_formasi, d.instansi, d.lokasi_formasi, d.nama_pendidikan, d.penghasilan_min, d.penghasilan_max, d.jumlah, ch?.pelamar ?? "", ch?.submit ?? "", ch?.rasio ?? "", notesMap[d.id] ?? ""];
       });
       const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       a.download = `cek_formasi_cpns_${activeEventId}.csv`; a.click();
+      showToast(`Berhasil export ${fmtNum(filtered.length)} baris CSV`);
     }
+
+    // Keyboard Shortcuts & Back-to-Top
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllModals();
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById("qFree").focus();
+      }
+    });
+    window.addEventListener("scroll", () => {
+      document.getElementById("backTopBtn").classList.toggle("hidden", window.scrollY < 450);
+    });
 
     init();
   </script>
