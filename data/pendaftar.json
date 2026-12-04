@@ -1,13 +1,13 @@
 {
   "source": "pejuangpns.com",
-  "updated_at": "1 Desember 2026 pukul 09",
+  "updated_at": "4 Desember 2026 pukul 11",
   "data": [
     {
       "slug": "kemenhut",
       "instansi": "Kementerian Kehutanan",
       "singkatan": "Kemenhut",
-      "pelamar": 54657,
-      "submit": 13281,
+      "pelamar": 97788,
+      "submit": 36262,
       "formasi_pp": 70000,
       "baru_dibuka": false,
       "logo": "./data/logos/kemenhut.webp",
@@ -31,8 +31,8 @@
       "slug": "kemenkum",
       "instansi": "Kementerian Hukum",
       "singkatan": "Kemenkum",
-      "pelamar": 46526,
-      "submit": 14292,
+      "pelamar": 67288,
+      "submit": 28817,
       "formasi_pp": 1297,
       "baru_dibuka": false,
       "logo": "./data/logos/kemenkum.webp",
@@ -47,11 +47,30 @@
       ]
     },
     {
+      "slug": "kemenimipas",
+      "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+      "singkatan": "Kemenimipas",
+      "pelamar": 62059,
+      "submit": 20454,
+      "formasi_pp": 10629,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenimipas.webp",
+      "portal": "https://www.kemenimipas.go.id",
+      "dokumen": [
+        {
+          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil Kementerian Imigrasi dan Pemasyarakatan Tahun Anggaran 2026",
+          "no": "SDM/SA.02.01/19/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemenimipas-pengumuman-b7da02ef692b.pdf",
+          "url": "https://www.kemenimipas.go.id"
+        }
+      ]
+    },
+    {
       "slug": "kemenham",
       "instansi": "Kementerian Hak Asasi Manusia",
       "singkatan": "KemenHAM",
-      "pelamar": 32669,
-      "submit": 9430,
+      "pelamar": 51403,
+      "submit": 21761,
       "formasi_pp": 1000,
       "baru_dibuka": false,
       "logo": "./data/logos/kemenham.webp",
@@ -66,40 +85,21 @@
       ]
     },
     {
-      "slug": "bpk",
-      "instansi": "Badan Pemeriksa Keuangan",
-      "singkatan": "BPK",
-      "pelamar": 21658,
-      "submit": 4308,
-      "formasi_pp": 952,
+      "slug": "ma",
+      "instansi": "Mahkamah Agung Republik Indonesia",
+      "singkatan": "MA",
+      "pelamar": 29982,
+      "submit": 4013,
+      "formasi_pp": 4430,
       "baru_dibuka": false,
-      "logo": "./data/logos/bpk.webp",
-      "portal": "https://rekrutmen-asn.bpk.go.id",
+      "logo": "./data/logos/ma.webp",
+      "portal": "https://rekrutmen.mahkamahagung.go.id/cpns2026",
       "dokumen": [
         {
-          "judul": "Pengumuman tentang Pengadaan Calon Pegawai Negeri Sipil pada Pelaksana Badan Pemeriksa Keuangan Tahun Anggaran 2026",
-          "no": "01/B/S.Peng/SETJEN/KPG.02.01/11/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bpk-pengumuman-c75bffcc7aaf.pdf",
-          "url": "https://rekrutmen-asn.bpk.go.id/wp-content/uploads/2026/11/1-S.Peng-Pengumuman-Tentang-Pengadaan-Calon-Pegawai-Negeri-Sipil-Pada-Pelaksana-Badan-Pemeriksa-Keuangan-TA-2026.pdf"
-        }
-      ]
-    },
-    {
-      "slug": "kemenkop",
-      "instansi": "Kementerian Koperasi",
-      "singkatan": "Kemenkop",
-      "pelamar": 21476,
-      "submit": 6152,
-      "formasi_pp": 986,
-      "baru_dibuka": false,
-      "logo": "./data/logos/kemenkop.webp",
-      "portal": "https://pengumuman-cpns2026.kop.go.id/",
-      "dokumen": [
-        {
-          "judul": "Pengumuman Pengadaan Calon Pegawai Negeri Sipil di Lingkungan Kementerian Koperasi Tahun Anggaran 2026",
-          "no": "12/Pum/SM.KOP/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemenkop-pengumuman-c7285a8bc27d.pdf",
-          "url": "https://kop.go.id"
+          "judul": "Pengumuman Seleksi Pengadaan Pegawai Negeri Sipil di Lingkungan Mahkamah Agung Republik Indonesia Tahun Anggaran 2026",
+          "no": "34/SEK/PENG.KP1.1.2/XI/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/ma-pengumuman-f678390d0f14.pdf",
+          "url": "https://rekrutmen.mahkamahagung.go.id/cpns2026"
         }
       ]
     },
@@ -107,8 +107,8 @@
       "slug": "bpkp",
       "instansi": "Badan Pengawasan Keuangan dan Pembangunan",
       "singkatan": "BPKP",
-      "pelamar": 20251,
-      "submit": 5623,
+      "pelamar": 29724,
+      "submit": 11784,
       "formasi_pp": 2007,
       "baru_dibuka": false,
       "logo": "./data/logos/bpkp.webp",
@@ -135,168 +135,11 @@
       ]
     },
     {
-      "slug": "ma",
-      "instansi": "Mahkamah Agung Republik Indonesia",
-      "singkatan": "MA",
-      "pelamar": 19783,
-      "submit": 914,
-      "formasi_pp": 4430,
-      "baru_dibuka": false,
-      "logo": "./data/logos/ma.webp",
-      "portal": "https://rekrutmen.mahkamahagung.go.id/cpns2026",
-      "dokumen": [
-        {
-          "judul": "Pengumuman Seleksi Pengadaan Pegawai Negeri Sipil di Lingkungan Mahkamah Agung Republik Indonesia Tahun Anggaran 2026",
-          "no": "34/SEK/PENG.KP1.1.2/XI/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/ma-pengumuman-f678390d0f14.pdf",
-          "url": "https://rekrutmen.mahkamahagung.go.id/cpns2026"
-        }
-      ]
-    },
-    {
-      "slug": "bssn",
-      "instansi": "Badan Siber dan Sandi Negara",
-      "singkatan": "BSSN",
-      "pelamar": 14923,
-      "submit": 1686,
-      "formasi_pp": 200,
-      "baru_dibuka": false,
-      "logo": "./data/logos/bssn.webp",
-      "portal": "https://www.bssn.go.id/cpns-bssn-2026/",
-      "dokumen": [
-        {
-          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil (CPNS) Badan Siber dan Sandi Negara Tahun Anggaran 2026",
-          "no": "PENG.102/BSSN/SU/KP.02.01/11/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bssn-pengumuman-de30e902c031.pdf",
-          "url": "https://www.bssn.go.id/media/uploads/2026/11/PUM-Seleksi-Pengadaan-CPNS-BSSN-TA-2026_sign_signed.pdf"
-        }
-      ]
-    },
-    {
-      "slug": "kemenimipas",
-      "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
-      "singkatan": "Kemenimipas",
-      "pelamar": 11804,
-      "submit": 1231,
-      "formasi_pp": 10629,
-      "baru_dibuka": false,
-      "logo": "./data/logos/kemenimipas.webp",
-      "portal": "https://www.kemenimipas.go.id",
-      "dokumen": [
-        {
-          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil Kementerian Imigrasi dan Pemasyarakatan Tahun Anggaran 2026",
-          "no": "SDM/SA.02.01/19/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemenimipas-pengumuman-b7da02ef692b.pdf",
-          "url": "https://www.kemenimipas.go.id"
-        }
-      ]
-    },
-    {
-      "slug": "bgn",
-      "instansi": "Badan Gizi Nasional",
-      "singkatan": "BGN",
-      "pelamar": 10779,
-      "submit": 1515,
-      "formasi_pp": 1618,
-      "baru_dibuka": false,
-      "logo": "./data/logos/bgn.webp",
-      "portal": "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026",
-      "dokumen": [
-        {
-          "judul": "Daftar Formasi CPNS Badan Gizi Nasional pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
-          "no": "",
-          "pdf": "",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        },
-        {
-          "judul": "Pengumuman Pelaksanaan Seleksi Pengadaan Calon Pegawai Negeri Sipil Badan Gizi Nasional Tahun Anggaran 2026 beserta Lampiran Rincian Formasi",
-          "no": "001/PANSELNAS.BGN/XI/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bgn-pengumuman-f2e97ee97f3e.pdf",
-          "url": "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026"
-        }
-      ]
-    },
-    {
-      "slug": "kkp",
-      "instansi": "Kementerian Kelautan dan Perikanan",
-      "singkatan": "KKP",
-      "pelamar": 9284,
-      "submit": 2426,
-      "formasi_pp": 2132,
-      "baru_dibuka": false,
-      "logo": "./data/logos/kkp.webp",
-      "portal": "https://sscasn.bkn.go.id/daftar-formasi/",
-      "dokumen": [
-        {
-          "judul": "Pengumuman Pengadaan Pegawai Negeri Sipil di Lingkungan Kementerian Kelautan dan Perikanan Tahun Anggaran 2026",
-          "no": "B.1389/SJ/KP.310/XI/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kkp-pengumuman-34f955951cac.pdf",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        },
-        {
-          "judul": "Daftar Formasi CPNS Kementerian Kelautan dan Perikanan pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
-          "no": "",
-          "pdf": "",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        }
-      ]
-    },
-    {
-      "slug": "kementan",
-      "instansi": "Kementerian Pertanian",
-      "singkatan": "Kementan",
-      "pelamar": 9045,
-      "submit": 1704,
-      "formasi_pp": 2364,
-      "baru_dibuka": false,
-      "logo": "./data/logos/kementan.webp",
-      "portal": "https://casn.pertanian.go.id/2026",
-      "dokumen": [
-        {
-          "judul": "Daftar Formasi CPNS Kementerian Pertanian pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
-          "no": "",
-          "pdf": "",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        },
-        {
-          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil Kementerian Pertanian Republik Indonesia Tahun Anggaran 2026",
-          "no": "B-3728/KP.110/A2/11/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kementan-pengumuman-771334f0a818.pdf",
-          "url": "https://casn.pertanian.go.id/berkas/01a229d1-adaa-7c41-9d0c-3d29e7ffad16/pengumuman-cpns-kementan-tahun-2026.pdf"
-        }
-      ]
-    },
-    {
-      "slug": "polri",
-      "instansi": "Kepolisian Negara Republik Indonesia",
-      "singkatan": "Polri",
-      "pelamar": 6027,
-      "submit": 495,
-      "formasi_pp": 750,
-      "baru_dibuka": false,
-      "logo": "./data/logos/polri.webp",
-      "portal": "https://sscasn.bkn.go.id/daftar-formasi/",
-      "dokumen": [
-        {
-          "judul": "Daftar Formasi CPNS Kepolisian Negara Republik Indonesia pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
-          "no": "",
-          "pdf": "",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        },
-        {
-          "judul": "Pengumuman Pengadaan Calon Pegawai Negeri Sipil di Lingkungan Kepolisian Negara Republik Indonesia Tahun Anggaran 2026",
-          "no": "Peng/33/XI/KEP./2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/polri-pengumuman-180775a534de.pdf",
-          "url": "https://sscasn.bkn.go.id"
-        }
-      ]
-    },
-    {
       "slug": "bps",
       "instansi": "Badan Pusat Statistik",
       "singkatan": "BPS",
-      "pelamar": 4991,
-      "submit": 695,
+      "pelamar": 28378,
+      "submit": 9191,
       "formasi_pp": 7285,
       "baru_dibuka": false,
       "logo": "./data/logos/bps.webp",
@@ -323,21 +166,159 @@
       ]
     },
     {
-      "slug": "kemenkeu",
-      "instansi": "Kementerian Keuangan",
-      "singkatan": "Kemenkeu",
-      "pelamar": 4538,
-      "submit": 944,
-      "formasi_pp": 1915,
+      "slug": "kemenkop",
+      "instansi": "Kementerian Koperasi",
+      "singkatan": "Kemenkop",
+      "pelamar": 27315,
+      "submit": 11208,
+      "formasi_pp": 986,
       "baru_dibuka": false,
-      "logo": "./data/logos/kemenkeu.webp",
-      "portal": "https://rekrutmen.kemenkeu.go.id",
+      "logo": "./data/logos/kemenkop.webp",
+      "portal": "https://pengumuman-cpns2026.kop.go.id/",
       "dokumen": [
         {
-          "judul": "Keputusan Menteri PANRB Nomor 675 Tahun 2026 tentang Penetapan Kebutuhan Pegawai Negeri Sipil di Lingkungan Kementerian Keuangan Tahun Anggaran 2026",
-          "no": "675 Tahun 2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kepmenpanrb-675-2026-c8e83113724c.pdf",
-          "url": "https://rekrutmen.kemenkeu.go.id"
+          "judul": "Pengumuman Pengadaan Calon Pegawai Negeri Sipil di Lingkungan Kementerian Koperasi Tahun Anggaran 2026",
+          "no": "12/Pum/SM.KOP/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemenkop-pengumuman-c7285a8bc27d.pdf",
+          "url": "https://kop.go.id"
+        }
+      ]
+    },
+    {
+      "slug": "kementan",
+      "instansi": "Kementerian Pertanian",
+      "singkatan": "Kementan",
+      "pelamar": 26942,
+      "submit": 9456,
+      "formasi_pp": 2364,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kementan.webp",
+      "portal": "https://casn.pertanian.go.id/2026",
+      "dokumen": [
+        {
+          "judul": "Daftar Formasi CPNS Kementerian Pertanian pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
+          "no": "",
+          "pdf": "",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        },
+        {
+          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil Kementerian Pertanian Republik Indonesia Tahun Anggaran 2026",
+          "no": "B-3728/KP.110/A2/11/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kementan-pengumuman-771334f0a818.pdf",
+          "url": "https://casn.pertanian.go.id/berkas/01a229d1-adaa-7c41-9d0c-3d29e7ffad16/pengumuman-cpns-kementan-tahun-2026.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "bpk",
+      "instansi": "Badan Pemeriksa Keuangan",
+      "singkatan": "BPK",
+      "pelamar": 25861,
+      "submit": 7770,
+      "formasi_pp": 952,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bpk.webp",
+      "portal": "https://rekrutmen-asn.bpk.go.id",
+      "dokumen": [
+        {
+          "judul": "Pengumuman tentang Pengadaan Calon Pegawai Negeri Sipil pada Pelaksana Badan Pemeriksa Keuangan Tahun Anggaran 2026",
+          "no": "01/B/S.Peng/SETJEN/KPG.02.01/11/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bpk-pengumuman-c75bffcc7aaf.pdf",
+          "url": "https://rekrutmen-asn.bpk.go.id/wp-content/uploads/2026/11/1-S.Peng-Pengumuman-Tentang-Pengadaan-Calon-Pegawai-Negeri-Sipil-Pada-Pelaksana-Badan-Pemeriksa-Keuangan-TA-2026.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "bgn",
+      "instansi": "Badan Gizi Nasional",
+      "singkatan": "BGN",
+      "pelamar": 21353,
+      "submit": 5639,
+      "formasi_pp": 1618,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bgn.webp",
+      "portal": "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026",
+      "dokumen": [
+        {
+          "judul": "Daftar Formasi CPNS Badan Gizi Nasional pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
+          "no": "",
+          "pdf": "",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        },
+        {
+          "judul": "Pengumuman Pelaksanaan Seleksi Pengadaan Calon Pegawai Negeri Sipil Badan Gizi Nasional Tahun Anggaran 2026 beserta Lampiran Rincian Formasi",
+          "no": "001/PANSELNAS.BGN/XI/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bgn-pengumuman-f2e97ee97f3e.pdf",
+          "url": "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026"
+        }
+      ]
+    },
+    {
+      "slug": "kemendikdasmen",
+      "instansi": "Kementerian Pendidikan Dasar dan Menengah",
+      "singkatan": "Kemendikdasmen",
+      "pelamar": 18442,
+      "submit": 3242,
+      "formasi_pp": 3187,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemendikdasmen.webp",
+      "portal": "https://casn.kemendikdasmen.go.id/",
+      "dokumen": [
+        {
+          "judul": "Daftar Formasi CPNS Kementerian Pendidikan Dasar dan Menengah pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
+          "no": "",
+          "pdf": "",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        },
+        {
+          "judul": "Pengumuman Seleksi Pengadaan CPNS di Lingkungan Kementerian Pendidikan Dasar dan Menengah Tahun Anggaran 2026 beserta Lampiran Rincian Kebutuhan",
+          "no": "26289/B/MDM.A/KP.01.01/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemendikdasmen-pengumuman-1472eceb5e41.pdf",
+          "url": "https://casn.kemendikdasmen.go.id/download/pdf/casn2026/Pengumuman%20Pengadaan%20CPNS%20TA%202026_lamp2.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "kkp",
+      "instansi": "Kementerian Kelautan dan Perikanan",
+      "singkatan": "KKP",
+      "pelamar": 16415,
+      "submit": 6169,
+      "formasi_pp": 2132,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kkp.webp",
+      "portal": "https://sscasn.bkn.go.id/daftar-formasi/",
+      "dokumen": [
+        {
+          "judul": "Pengumuman Pengadaan Pegawai Negeri Sipil di Lingkungan Kementerian Kelautan dan Perikanan Tahun Anggaran 2026",
+          "no": "B.1389/SJ/KP.310/XI/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kkp-pengumuman-34f955951cac.pdf",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        },
+        {
+          "judul": "Daftar Formasi CPNS Kementerian Kelautan dan Perikanan pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
+          "no": "",
+          "pdf": "",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        }
+      ]
+    },
+    {
+      "slug": "bssn",
+      "instansi": "Badan Siber dan Sandi Negara",
+      "singkatan": "BSSN",
+      "pelamar": 16337,
+      "submit": 1426,
+      "formasi_pp": 200,
+      "baru_dibuka": false,
+      "logo": "./data/logos/bssn.webp",
+      "portal": "https://www.bssn.go.id/cpns-bssn-2026/",
+      "dokumen": [
+        {
+          "judul": "Pengumuman Seleksi Pengadaan Calon Pegawai Negeri Sipil (CPNS) Badan Siber dan Sandi Negara Tahun Anggaran 2026",
+          "no": "PENG.102/BSSN/SU/KP.02.01/11/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/bssn-pengumuman-de30e902c031.pdf",
+          "url": "https://www.bssn.go.id/media/uploads/2026/11/PUM-Seleksi-Pengadaan-CPNS-BSSN-TA-2026_sign_signed.pdf"
         }
       ]
     },
@@ -345,10 +326,10 @@
       "slug": "kemenkes",
       "instansi": "Kementerian Kesehatan",
       "singkatan": "Kemenkes",
-      "pelamar": 2295,
-      "submit": 194,
+      "pelamar": 12074,
+      "submit": 3577,
       "formasi_pp": 12612,
-      "baru_dibuka": true,
+      "baru_dibuka": false,
       "logo": "./data/logos/kemenkes.webp",
       "portal": "https://casn.kemkes.go.id/",
       "dokumen": [
@@ -373,11 +354,30 @@
       ]
     },
     {
+      "slug": "kemenkeu",
+      "instansi": "Kementerian Keuangan",
+      "singkatan": "Kemenkeu",
+      "pelamar": 11426,
+      "submit": 4093,
+      "formasi_pp": 1915,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemenkeu.webp",
+      "portal": "https://rekrutmen.kemenkeu.go.id",
+      "dokumen": [
+        {
+          "judul": "Keputusan Menteri PANRB Nomor 675 Tahun 2026 tentang Penetapan Kebutuhan Pegawai Negeri Sipil di Lingkungan Kementerian Keuangan Tahun Anggaran 2026",
+          "no": "675 Tahun 2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kepmenpanrb-675-2026-c8e83113724c.pdf",
+          "url": "https://rekrutmen.kemenkeu.go.id"
+        }
+      ]
+    },
+    {
       "slug": "kemenag",
       "instansi": "Kementerian Agama",
       "singkatan": "Kemenag",
-      "pelamar": 2101,
-      "submit": 291,
+      "pelamar": 8395,
+      "submit": 3049,
       "formasi_pp": 5840,
       "baru_dibuka": false,
       "logo": "./data/logos/kemenag.webp",
@@ -404,21 +404,27 @@
       ]
     },
     {
-      "slug": "kejaksaan",
-      "instansi": "Kejaksaan Agung Republik Indonesia",
-      "singkatan": "Kejaksaan RI",
-      "pelamar": 1761,
-      "submit": 61,
-      "formasi_pp": 1660,
+      "slug": "polri",
+      "instansi": "Kepolisian Negara Republik Indonesia",
+      "singkatan": "Polri",
+      "pelamar": 8329,
+      "submit": 1698,
+      "formasi_pp": 750,
       "baru_dibuka": false,
-      "logo": "./data/logos/kejaksaan.webp",
-      "portal": "https://rekrutmen.kejaksaan.go.id",
+      "logo": "./data/logos/polri.webp",
+      "portal": "https://sscasn.bkn.go.id/daftar-formasi/",
       "dokumen": [
         {
-          "judul": "Pengumuman Pelaksanaan Seleksi Pengadaan Calon Pegawai Negeri Sipil Kejaksaan Republik Indonesia Tahun Anggaran 2026",
-          "no": "PENG-1/C/Cp.2/11/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kejaksaan-pengumuman-13b2e428fcf2.pdf",
-          "url": "https://rekrutmen.kejaksaan.go.id/media/pengumuman/2026/PENG-1_2026_Pengadaan_CPNS_2026_signed.pdf"
+          "judul": "Daftar Formasi CPNS Kepolisian Negara Republik Indonesia pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
+          "no": "",
+          "pdf": "",
+          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
+        },
+        {
+          "judul": "Pengumuman Pengadaan Calon Pegawai Negeri Sipil di Lingkungan Kepolisian Negara Republik Indonesia Tahun Anggaran 2026",
+          "no": "Peng/33/XI/KEP./2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/polri-pengumuman-180775a534de.pdf",
+          "url": "https://sscasn.bkn.go.id"
         }
       ]
     },
@@ -426,8 +432,8 @@
       "slug": "kemendukbangga",
       "instansi": "Kementerian Kependudukan dan Pembangunan Keluarga/BKKBN",
       "singkatan": "Kemendukbangga",
-      "pelamar": 1579,
-      "submit": 139,
+      "pelamar": 4641,
+      "submit": 1024,
       "formasi_pp": 1049,
       "baru_dibuka": false,
       "logo": "./data/logos/kemendukbangga.webp",
@@ -448,27 +454,21 @@
       ]
     },
     {
-      "slug": "kemendikdasmen",
-      "instansi": "Kementerian Pendidikan Dasar dan Menengah",
-      "singkatan": "Kemendikdasmen",
-      "pelamar": 475,
-      "submit": 4,
-      "formasi_pp": 3187,
-      "baru_dibuka": true,
-      "logo": "./data/logos/kemendikdasmen.webp",
-      "portal": "https://casn.kemendikdasmen.go.id/",
+      "slug": "kejaksaan",
+      "instansi": "Kejaksaan Agung Republik Indonesia",
+      "singkatan": "Kejaksaan RI",
+      "pelamar": 2811,
+      "submit": 345,
+      "formasi_pp": 1660,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kejaksaan.webp",
+      "portal": "https://rekrutmen.kejaksaan.go.id",
       "dokumen": [
         {
-          "judul": "Daftar Formasi CPNS Kementerian Pendidikan Dasar dan Menengah pada Portal SSCASN BKN (Seleksi CASN Nasional 2026)",
-          "no": "",
-          "pdf": "",
-          "url": "https://sscasn.bkn.go.id/daftar-formasi/"
-        },
-        {
-          "judul": "Pengumuman Seleksi Pengadaan CPNS di Lingkungan Kementerian Pendidikan Dasar dan Menengah Tahun Anggaran 2026 beserta Lampiran Rincian Kebutuhan",
-          "no": "26289/B/MDM.A/KP.01.01/2026",
-          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemendikdasmen-pengumuman-1472eceb5e41.pdf",
-          "url": "https://casn.kemendikdasmen.go.id/download/pdf/casn2026/Pengumuman%20Pengadaan%20CPNS%20TA%202026_lamp2.pdf"
+          "judul": "Pengumuman Pelaksanaan Seleksi Pengadaan Calon Pegawai Negeri Sipil Kejaksaan Republik Indonesia Tahun Anggaran 2026",
+          "no": "PENG-1/C/Cp.2/11/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kejaksaan-pengumuman-13b2e428fcf2.pdf",
+          "url": "https://rekrutmen.kejaksaan.go.id/media/pengumuman/2026/PENG-1_2026_Pengadaan_CPNS_2026_signed.pdf"
         }
       ]
     },
@@ -476,10 +476,10 @@
       "slug": "bin",
       "instansi": "Badan Intelijen Negara",
       "singkatan": "BIN",
-      "pelamar": 329,
-      "submit": 4,
+      "pelamar": 1963,
+      "submit": 154,
       "formasi_pp": 300,
-      "baru_dibuka": true,
+      "baru_dibuka": false,
       "logo": "./data/logos/bin.webp",
       "portal": "https://sscasn.bkn.go.id/daftar-formasi/",
       "dokumen": [
@@ -495,8 +495,8 @@
       "slug": "kemlu",
       "instansi": "Kementerian Luar Negeri",
       "singkatan": "Kemlu",
-      "pelamar": 110,
-      "submit": 0,
+      "pelamar": 1620,
+      "submit": 294,
       "formasi_pp": 285,
       "baru_dibuka": false,
       "logo": "./data/logos/kemlu.webp",
@@ -513,6 +513,25 @@
           "no": "PENGUMUMAN/00006/KP/11/2026/03",
           "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemlu-pengumuman-a6fe84da5ffd.pdf",
           "url": "https://kemlu.go.id"
+        }
+      ]
+    },
+    {
+      "slug": "kemendiktisaintek",
+      "instansi": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+      "singkatan": "Kemendiktisaintek",
+      "pelamar": null,
+      "submit": null,
+      "formasi_pp": null,
+      "baru_dibuka": false,
+      "logo": "./data/logos/kemendiktisaintek.webp",
+      "portal": "https://osdm.kemdiktisaintek.go.id/pengadaan",
+      "dokumen": [
+        {
+          "judul": "Pengumuman Seleksi Penerimaan CPNS Kementerian Pendidikan Tinggi, Sains, dan Teknologi Tahun Anggaran 2026 beserta Lampiran I–II Rincian Kebutuhan",
+          "no": "4471/DST/A3/KP.01.00/2026",
+          "pdf": "https://media.pejuangpns.com/dokumen/formasi-cpns-2026/kemendiktisaintek-pengumuman-9c0ecd884718.pdf",
+          "url": "https://kemdiktisaintek.go.id/announcement/article/seleksi-penerimaan-calon-pegawai-negeri-sipil-cpns-kementerian-pendidikan-tinggi-sains-dan-teknologi-tahun-anggaran-2026"
         }
       ]
     }
